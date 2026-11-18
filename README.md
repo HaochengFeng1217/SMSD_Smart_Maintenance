@@ -1,5 +1,11 @@
 # SMSD_Smart_Maintenance
 
+<p>
+<a href="README.md"><kbd><strong>English</strong></kbd></a>
+<a href="README.de.md"><kbd>Deutsch</kbd></a>
+<a href="README.zh-CN.md"><kbd>中文</kbd></a>
+</p>
+
 Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
 
 **Status: repository initialization and starter scaffolding only.** No dataset has been analyzed, model trained, prediction quality measured, MQTT deployment validated, or dashboard completed in this repository. Example numbers are illustrative, not ML results.
