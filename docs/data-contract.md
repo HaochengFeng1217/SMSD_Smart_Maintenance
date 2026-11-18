@@ -1,0 +1,35 @@
+# Sensor and prediction contract v1
+
+Uses the later trilingual project plan (17 November 2026), page 6 and English Luca prompt, as the canonical starter interface. It supersedes the earlier chat's shorter un-suffixed field example and `failure_risk` output. The PDF explicitly calls the interface proposed: both members must review it before freezing. JSON Schemas formalize the starter; validation/status-code details are repository decisions, not professor requirements.
+
+## Input
+
+Use the same object for MQTT topic `smart-maintenance/machine-001/telemetry` and HTTP `POST /predict` with `Content-Type: application/json`. UTF-8 JSON only; all eight fields are required and extra fields are rejected.
+
+| Field | Type / unit | Rule |
+| --- | --- | --- |
+| `device_id` | string | non-empty letters/digits/underscore/hyphen; default machine-001 |
+| `timestamp_utc` | string | valid UTC ISO timestamp ending Z; replay emission time |
+| `type` | string | L, M or H |
+| `air_temperature_k` | finite number, kelvin | > 0 |
+| `process_temperature_k` | finite number, kelvin | > 0 |
+| `rotational_speed_rpm` | finite number, rpm | >= 0 |
+| `torque_nm` | finite number, N·m | >= 0 |
+| `tool_wear_min` | finite number, minutes | >= 0 |
+
+`contracts/examples/sensor-input.json` is an illustrative hand-written fixture, not a raw dataset record. `device_id` and `timestamp_utc` are transport metadata and MUST be excluded from model features. The other six fields are model inputs. Labels and failure-type outcomes are forbidden. Node-RED forwards this same object to `/predict` and preserves request context to associate responses with the correct device. Replay timestamps indicate emission time, not historical observation time.
+
+## Successful prediction (future implementation)
+
+HTTP 200 returns `predicted_failure` (boolean), `model_version` (non-empty string), `model_score` (finite number in [0,1]), `risk_level` (`low`, `medium`, `high`) and non-empty `warning` (display text). The fixture `prediction-output.example.json` preserves the discussion's **illustrative** 0.73/high/“Maschine überprüfen” example. The starter API does not serve this fixture as a real prediction.
+
+Haocheng must document the score meaning, calibration status, selected model/version, validation-based thresholds and warning policy before enabling 200 responses. No probability calibration, thresholds, safety guarantees or maintenance recommendations have been established. Never infer calibrated probability from a score alone. Luca should label any manual UI fixtures as MOCK and remove them from evaluation evidence.
+
+## Error and health behavior
+
+- `GET /health`: HTTP 200 with `status: scaffold`, `model_ready: false`. Liveness only; not prediction readiness.
+- `POST /predict`: HTTP 422 `INVALID_INPUT` for schema-invalid JSON; 400 `INVALID_JSON` for malformed JSON; 415 `UNSUPPORTED_MEDIA_TYPE` for other content types; 413 `PAYLOAD_TOO_LARGE` above 16 KiB; 503 `MODEL_NOT_READY` for valid input until an evaluated model is integrated.
+- Unknown paths return 404 `NOT_FOUND`.
+- Error body: `{"error":{"code":"MODEL_NOT_READY","message":"No trained model is integrated."}}`.
+
+Node-RED should use an explicit HTTP timeout (initial local target: 5 seconds), catch MQTT/API failures and display unavailable/stale status. It must never convert errors to low risk or retain an old prediction as current. MQTT starter uses QoS 1, non-retained messages and clean sessions. Account for duplicate delivery before adding production side effects; reconnect/retry and broker security remain Luca's integration work. No retained stale readings or public credentials.

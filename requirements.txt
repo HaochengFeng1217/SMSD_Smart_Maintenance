@@ -1,0 +1,2 @@
+# The API starter, dry-run simulator and tests use the Python standard library.
+# Optional packages are isolated in ml/requirements.txt and iot/requirements.txt.

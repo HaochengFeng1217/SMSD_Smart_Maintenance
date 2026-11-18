@@ -1,1 +1,58 @@
 # SMSD_Smart_Maintenance
+
+Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
+
+**Status: repository initialization and starter scaffolding only.** No dataset has been analyzed, model trained, prediction quality measured, MQTT deployment validated, or dashboard completed in this repository. Example numbers are illustrative, not ML results.
+
+## Architecture
+
+Dataset record replay → Sensor simulator → Mosquitto MQTT → Node-RED → HTTP prediction API → Node-RED → ThingsBoard dashboard.
+
+Replay represents independent dataset records; it is not a real machine time series. ThingsBoard is the primary dashboard. OPC UA is a report discussion topic; it is not implemented here.
+
+## Ownership (approximately 50:50 effort)
+
+| Area | Lead | Shared responsibilities |
+| --- | --- | --- |
+| EDA, cleaning, features, ML training/evaluation, prediction API | Haocheng | Contract review and integration |
+| Sensor simulator, MQTT, Node-RED, ThingsBoard, dashboard/alerts | Luca | Contract review and integration |
+| Integration, tests, report, slides, demo | Both | Balanced contributions and peer review |
+
+## Repository map
+
+- `ml/`: API starter, EDA/training task outline, notebook and model placeholders.
+- `iot/`: CSV replay simulator starter and MQTT, Node-RED, ThingsBoard guidance.
+- `docs/`: project plan, requirements, data contract, reproducibility and report outline.
+- `data/`: provenance instructions and ignored local raw/processed data directories.
+- `tests/`: contract, simulator and API starter checks using Python's standard library.
+
+## Quick start (no data, broker or model needed)
+
+From the repository root, using Python 3.9 or newer (3.11 is the intended team environment):
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m unittest discover -s tests -v
+python -m iot.simulator --example
+python -m ml.predict_api
+```
+
+In another terminal:
+
+```sh
+curl http://127.0.0.1:8000/health
+curl -i -H 'Content-Type: application/json' \
+  --data-binary @docs/contracts/examples/sensor-input.json \
+  http://127.0.0.1:8000/predict
+```
+
+`/health` reports `model_ready: false`; a valid `/predict` request returns **503 MODEL_NOT_READY**. No prediction is fabricated. Invalid input returns 422. The server is a local development scaffold, not a production deployment.
+
+The optional MQTT publisher requires `python -m pip install -r iot/requirements.txt`. ML experiment packages are listed separately in `ml/requirements.txt`; they are not required for the starter checks. See [reproducibility](docs/reproducibility.md) for setup, data acquisition, experiment logging and limitations.
+
+## Working together
+
+Use branches such as `haocheng/ml-baseline` and `luca/iot-replay`; review changes together before merging. Agree contract changes before modifying either side. Never commit raw data, credentials, local environment files or trained artifacts. `.env.example` documents names only; load real values through the local environment. There is no automatic `.env` loader.
+
+Start with the [project plan](docs/project-plan.md), [requirements](docs/requirements.md), [JSON contract](docs/data-contract.md) and [ML](ml/README.md) / [IoT](iot/README.md) task guides.

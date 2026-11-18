@@ -1,0 +1,10 @@
+{
+  "device_id": "machine-001",
+  "timestamp_utc": "2026-11-17T12:00:00Z",
+  "type": "L",
+  "air_temperature_k": 298.1,
+  "process_temperature_k": 308.6,
+  "rotational_speed_rpm": 1550,
+  "torque_nm": 40.0,
+  "tool_wear_min": 120
+}

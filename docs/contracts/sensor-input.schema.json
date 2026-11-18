@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sensor-input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "device_id",
+    "timestamp_utc",
+    "type",
+    "air_temperature_k",
+    "process_temperature_k",
+    "rotational_speed_rpm",
+    "torque_nm",
+    "tool_wear_min"
+  ],
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "L",
+        "M",
+        "H"
+      ]
+    },
+    "air_temperature_k": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "process_temperature_k": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "rotational_speed_rpm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "torque_nm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tool_wear_min": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

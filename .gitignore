@@ -1,0 +1,38 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+flows_cred.json
+# Data and generated model/experiment artifacts
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/ml/models/*
+!/ml/models/.gitkeep
+/ml/reports/*
+!/ml/reports/.gitkeep
+*.csv
+*.parquet
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.h5
+*.pt
+*.log
+# Runtime platform state
+/iot/runtime/
+/iot/mqtt/data/
+/iot/mqtt/log/

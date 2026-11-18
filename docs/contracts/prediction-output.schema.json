@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "prediction-output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "predicted_failure",
+    "model_score",
+    "risk_level",
+    "warning",
+    "model_version"
+  ],
+  "properties": {
+    "predicted_failure": {
+      "type": "boolean"
+    },
+    "model_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "warning": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

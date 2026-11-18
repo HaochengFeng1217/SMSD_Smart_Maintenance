@@ -1,0 +1,7 @@
+{
+  "predicted_failure": true,
+  "model_score": 0.73,
+  "risk_level": "high",
+  "warning": "Maschine überprüfen",
+  "model_version": "mock-v0"
+}
