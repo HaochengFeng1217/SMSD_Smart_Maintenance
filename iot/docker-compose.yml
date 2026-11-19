@@ -1,0 +1,40 @@
+# Local IoT stack for development: MQTT broker, Node-RED and ThingsBoard.
+# All published ports are bound to loopback. Runtime data lives in named volumes, not in Git.
+# Start: docker compose -f iot/docker-compose.yml up -d
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smd-mosquitto
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    restart: unless-stopped
+
+  node-red:
+    image: nodered/node-red:latest-minimal
+    container_name: smd-node-red
+    depends_on:
+      - mosquitto
+    ports:
+      - "127.0.0.1:1880:1880"
+    volumes:
+      - node-red-data:/data
+    restart: unless-stopped
+
+  thingsboard:
+    image: thingsboard/tb-postgres:4.0.1
+    container_name: smd-thingsboard
+    ports:
+      - "127.0.0.1:8080:9090"
+    volumes:
+      - tb-data:/data
+      - tb-logs:/var/log/thingsboard
+    restart: unless-stopped
+
+volumes:
+  mosquitto-data:
+  node-red-data:
+  tb-data:
+  tb-logs:
