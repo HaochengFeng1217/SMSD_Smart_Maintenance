@@ -19,11 +19,11 @@ services:
     container_name: smd-node-red
     network_mode: host
     environment:
-      MQTT_HOST: 127.0.0.1
-      MQTT_PORT: "1883"
-      PREDICTION_API_URL: ${PREDICTION_API_URL:-http://127.0.0.1:8000}
-      THINGSBOARD_URL: ${THINGSBOARD_URL:-http://127.0.0.1:8080}
-      THINGSBOARD_ACCESS_TOKEN: ${THINGSBOARD_ACCESS_TOKEN:-}
+      MQTT_HOST: ${MQTT_HOST:?set MQTT_HOST in iot/.env}
+      MQTT_PORT: ${MQTT_PORT:?set MQTT_PORT in iot/.env}
+      PREDICTION_API_URL: ${PREDICTION_API_URL:?set PREDICTION_API_URL in iot/.env}
+      THINGSBOARD_URL: ${THINGSBOARD_URL:?set THINGSBOARD_URL in iot/.env}
+      THINGSBOARD_ACCESS_TOKEN: ${THINGSBOARD_ACCESS_TOKEN:?set THINGSBOARD_ACCESS_TOKEN in iot/.env}
     volumes:
       - node-red-data:/data
       - ./node-red/settings.js:/data/settings.js:ro

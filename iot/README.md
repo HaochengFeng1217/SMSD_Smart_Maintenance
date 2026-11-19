@@ -13,11 +13,14 @@ Current simulator defaults: one-second replay interval, QoS 1, non-retained mess
 
 ## Local stack
 
-Start (Linux only, Node-RED uses host networking):
+Setup (Linux only, Node-RED uses host networking):
 
 ```sh
+cp iot/.env.example iot/.env   # then paste THINGSBOARD_ACCESS_TOKEN (git-ignored)
 docker compose -f iot/docker-compose.yml up -d
 ```
+
+Compose reads `iot/.env` automatically and fails with a clear message if the token is missing. For the simulator (shell, not Compose), load the same file first: `set -a; . iot/.env; set +a`.
 
 | Service | Address | Notes |
 |---|---|---|
@@ -25,7 +28,7 @@ docker compose -f iot/docker-compose.yml up -d
 | Node-RED | `127.0.0.1:1880` | Editor, loopback only. Settings: [node-red/settings.js](./node-red/settings.js) |
 | ThingsBoard 4.0.1 | `127.0.0.1:8080` | Container port 9090. First start takes 1–2 minutes. Login `tenant@thingsboard.org`; change the password before any non-local use |
 
-- Device `machine-001` (type `default`) is created in ThingsBoard. Its access token is copied from the UI (*Device → Copy access token*) and passed as `THINGSBOARD_ACCESS_TOKEN` in the shell. Never store it in the repo.
+- Device `machine-001` (type `default`) is created in ThingsBoard. Its access token is copied from the UI (*Device → Copy access token*) and put into `iot/.env` as `THINGSBOARD_ACCESS_TOKEN`. Never commit it.
 - Import the flow in Node-RED: copy `node-red/flow.json` into the Node-RED data volume as `flows.json`, then restart the container. The broker and URLs use the environment variables from `docker-compose.yml`.
 - Test: `python -m iot.simulator --example --publish --limit 1` (use the project venv with `paho-mqtt`). The result appears in ThingsBoard as latest telemetry.
 - Prediction API is only reachable on loopback: `python -m ml.predict_api --port 8000`. Node-RED reads it via `PREDICTION_API_URL`.
