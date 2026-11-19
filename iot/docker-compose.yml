@@ -12,15 +12,21 @@ services:
       - mosquitto-data:/mosquitto/data
     restart: unless-stopped
 
+  # Host networking lets Node-RED reach the loopback-bound Mosquitto, prediction API and ThingsBoard.
+  # Linux only; Docker Desktop on macOS does not support host networking.
   node-red:
     image: nodered/node-red:latest-minimal
     container_name: smd-node-red
-    depends_on:
-      - mosquitto
-    ports:
-      - "127.0.0.1:1880:1880"
+    network_mode: host
+    environment:
+      MQTT_HOST: 127.0.0.1
+      MQTT_PORT: "1883"
+      PREDICTION_API_URL: ${PREDICTION_API_URL:-http://127.0.0.1:8000}
+      THINGSBOARD_URL: ${THINGSBOARD_URL:-http://127.0.0.1:8080}
+      THINGSBOARD_ACCESS_TOKEN: ${THINGSBOARD_ACCESS_TOKEN:-}
     volumes:
       - node-red-data:/data
+      - ./node-red/settings.js:/data/settings.js:ro
     restart: unless-stopped
 
   thingsboard:
