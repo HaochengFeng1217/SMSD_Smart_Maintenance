@@ -2,9 +2,9 @@
 
 Unchecked items are planned work; repository initialization is not evidence of system performance.
 
-- [ ] Acquire AI4I 2020 locally and record source URL, license, checksum and acquisition date.
-- [ ] Document distributions, missingness, imbalance and cleaning decisions in EDA.
-- [ ] Predict `Machine failure`; exclude UDI, Product ID and outcome fields TWF, HDF, PWF, OSF, RNF from predictors. Use only the six sensor feature fields, excluding device/time metadata; document any derived features.
+- [x] Acquire AI4I 2020 locally and record source URL, license, checksum and acquisition date.
+- [x] Document distributions, missingness, imbalance and cleaning decisions in EDA.
+- [x] Predict `Machine failure`; exclude UDI, Product ID and outcome fields TWF, HDF, PWF, OSF, RNF from predictors. Use only the six sensor feature fields, excluding device/time metadata; document any derived features.
 - [ ] Compare Logistic Regression and Random Forest using reproducible splits/seed, train-only preprocessing, precision, recall, F1 and confusion matrices. Discuss false negatives and false positives; do not invent target metric values.
 - [ ] Choose thresholds using training/validation evidence, keep test data held out, state calibration limitations and preserve the fitted preprocessing with the model.
 - [ ] Replace API 503 scaffold only after loading and testing the evaluated artifact; validate units, schema and feature order. Document model version and score semantics.

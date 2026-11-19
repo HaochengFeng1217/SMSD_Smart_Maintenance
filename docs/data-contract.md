@@ -33,3 +33,28 @@ Haocheng must document the score meaning, calibration status, selected model/ver
 - Error body: `{"error":{"code":"MODEL_NOT_READY","message":"No trained model is integrated."}}`.
 
 Node-RED should use an explicit HTTP timeout (initial local target: 5 seconds), catch MQTT/API failures and display unavailable/stale status. It must never convert errors to low risk or retain an old prediction as current. MQTT starter uses QoS 1, non-retained messages and clean sessions. Account for duplicate delivery before adding production side effects; reconnect/retry and broker security remain Luca's integration work. No retained stale readings or public credentials.
+
+## Step 1 implementation baseline (19 November 2026)
+
+Haocheng's Step 1/2 implementation fixes **sensor-input v1** as the shared wire
+format. Existing field names, validation rules and Luca's simulator are preserved.
+No confirmation from Luca is recorded here; joint acceptance remains pending.
+Future incompatible changes require an explicit version and agreement from both members.
+
+| CSV predictor | JSON key | Unit / meaning |
+| --- | --- | --- |
+| `Type` | `type` | L / M / H (categorical product quality) |
+| `Air temperature [K]` | `air_temperature_k` | Kelvin (K) |
+| `Process temperature [K]` | `process_temperature_k` | Kelvin (K) |
+| `Rotational speed [rpm]` | `rotational_speed_rpm` | rpm |
+| `Torque [Nm]` | `torque_nm` | Nm (N·m) |
+| `Tool wear [min]` | `tool_wear_min` | min |
+
+The CSV is already in these units: do not convert its temperatures again.
+For a future Celsius sensor, add 273.15 before constructing the JSON.
+Seconds must be divided by 60 to obtain minutes. Metadata is not a predictor.
+`Machine failure` is the binary target (0=no failure, 1=failure).
+`UDI`, `Product ID`, `TWF`, `HDF`, `PWF`, `OSF`, `RNF` and the target itself
+are excluded from predictors and telemetry. Never reconstruct the target from
+failure flags or treat a replay timestamp as a historical observation timestamp.
+The allowlist in `ml/eda.py` and existing `iot.simulator.map_row` are checked together.

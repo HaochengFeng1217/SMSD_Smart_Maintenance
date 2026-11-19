@@ -34,23 +34,33 @@
     },
     "air_temperature_k": {
       "type": "number",
-      "exclusiveMinimum": 0
+      "exclusiveMinimum": 0,
+      "description": "Kelvin; never Celsius. Convert Celsius by adding 273.15 before sending.",
+      "$comment": "Unit: K"
     },
     "process_temperature_k": {
       "type": "number",
-      "exclusiveMinimum": 0
+      "exclusiveMinimum": 0,
+      "description": "Kelvin; never Celsius. Convert Celsius by adding 273.15 before sending.",
+      "$comment": "Unit: K"
     },
     "rotational_speed_rpm": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Revolutions per minute.",
+      "$comment": "Unit: rpm"
     },
     "torque_nm": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Newton metres (N\u00b7m), not N/mm.",
+      "$comment": "Unit: Nm"
     },
     "tool_wear_min": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Accumulated tool operating minutes, not seconds.",
+      "$comment": "Unit: min"
     }
   }
 }

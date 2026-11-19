@@ -34,3 +34,11 @@ Default mode prints validated JSON without network publishing. `--example` emits
 ## Completion evidence
 
 Run unit tests and HTTP checks, then record real end-to-end runs and failure recovery. Starter tests cannot validate ML quality, transport reliability or dashboards. Document limitations, AI assistance and any deviations from the original plan. Never report fixture outputs as measured results.
+
+## Step 1/2 validated environment
+
+For ML EDA, the authoritative setup and execution commands are now in
+`ml/README.md`. Use Python 3.11.11 and `ml/requirements.lock.txt` rather than
+installing only the earlier direct pins. The raw acquisition is recorded in
+`docs/data-provenance.md`; `ml/notebooks/EDA.ipynb` contains executed outputs.
+No modeling, data splitting or evaluation is included in Step 1/2.

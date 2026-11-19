@@ -8,7 +8,7 @@
 
 Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
 
-**Status: repository initialization and starter scaffolding only.** No dataset has been analyzed, model trained, prediction quality measured, MQTT deployment validated, or dashboard completed in this repository. Example numbers are illustrative, not ML results.
+**Status: Step 1 + Step 2 completed on `feature/ml` (19 November 2026).** The English [EDA notebook](ml/notebooks/EDA.ipynb) was executed on the actual Kaggle CSV; see [setup and run instructions](ml/README.md) and [validation evidence](docs/step1-step2-validation.md). No model has been trained, prediction quality measured, MQTT deployment validated or dashboard completed. Interface example numbers remain illustrative.
 
 ## Architecture
 
