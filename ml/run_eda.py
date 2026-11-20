@@ -1,4 +1,5 @@
-"""Execute the EDA with the invoking Python, never an unrelated global kernel."""
+"""Execute project notebooks with the invoking Python, never an unrelated global kernel."""
+import argparse
 import json
 import os
 import sys
@@ -6,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-def main():
+def execute_notebook(path):
     root = Path(__file__).resolve().parents[1]
     # Keep runtime caches local to the ignored virtual environment.
     runtime = root / ".venv" / "eda-runtime"
@@ -18,7 +19,9 @@ def main():
     from jupyter_client import KernelManager
     from jupyter_client.kernelspec import KernelSpecManager
 
-    path = root / "ml/notebooks/EDA.ipynb"
+    path = Path(path)
+    if not path.is_absolute():
+        path = root / path
     notebook = nbformat.read(path, as_version=4)
     with tempfile.TemporaryDirectory(dir=runtime) as temp:
         kernels = Path(temp)
@@ -36,6 +39,14 @@ def main():
     # Only replace the checked-in notebook after every cell succeeds.
     nbformat.write(notebook, path)
     print(f"Executed and validated {path.relative_to(root)} with {sys.version.split()[0]}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("notebooks", nargs="*", default=["ml/notebooks/EDA.ipynb"])
+    args = parser.parse_args()
+    for notebook in args.notebooks:
+        execute_notebook(notebook)
 
 
 if __name__ == "__main__":

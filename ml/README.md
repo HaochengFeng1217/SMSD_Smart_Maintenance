@@ -1,7 +1,8 @@
 # ML and API — Haocheng
 
-Step 1 + Step 2 now provide a locked Python environment and an executed English
-`notebooks/EDA.ipynb`. Only EDA is implemented in this change; no model is trained.
+Steps 1–5 now provide the locked environment, executed English EDA/preprocessing/model
+notebooks, reusable training/inference code and a locally exported threshold-aware model.
+Measured comparisons and limitations are in [Phase 2 results](../docs/ml-phase2-results.md).
 The existing standard-library API remains a contract scaffold and returns 503 for
 valid prediction requests until a model is evaluated and integrated.
 
@@ -82,8 +83,66 @@ inputs, excluding `UDI`, `Product ID`, all five failure flags, the target and an
 future extra columns. See `docs/data-contract.md` for Kelvin, rpm, Nm and min.
 No imputation, resampling or encoding is fitted in this scope. Later balancing
 must occur only within training folds, preserving evaluation prevalence. Split
-policy must address possible row dependence; no model performance is claimed.
+policy must address possible row dependence. The EDA makes no model-performance claim;
+Phase 2 measurements are documented below.
 
 The shared contract's v1 wire format is the implementation baseline. Luca's joint
 acceptance is still pending; this change does not claim his approval. No IoT files
 are modified. See `docs/step1-step2-validation.md` for the actual run evidence.
+
+## 4. Train, select and export (Phase 2)
+
+The environment and original CSV above are unchanged. Run from the repository root:
+
+```sh
+python -m ml.src.train
+python -m unittest discover -s tests -v
+python -m ml.run_eda ml/notebooks/EDA.ipynb ml/notebooks/02_preprocessing.ipynb ml/notebooks/03_model_training.ipynb
+python -m ml.src.predict --input docs/contracts/examples/sensor-input.json
+```
+
+The trainer fits nine configurations on 6,000 rows, compares only the 2,000 validation
+rows, freezes the model/threshold, then evaluates the single winner on 2,000 test rows.
+Fixed seed: 42. Policy: maximize validation F2 subject to precision >= 0.50 and positive
+recall. This is an experimental tradeoff, not a validated operational cost constraint.
+No preprocessing is fitted on validation/test and no train+validation refit changes the
+model under the chosen threshold. No resampling, lag features or reliable timestamps
+are assumed. See `02_preprocessing.ipynb` for all cleaning and encoding decisions.
+
+Artifacts generated locally (ignored by Git):
+
+- `ml/models/phase2_pipeline.joblib`: full training-fitted pipeline inside a threshold-aware
+  `FailureRiskModel`; `.predict` applies the frozen threshold, `.predict_proba` returns scores.
+- `ml/models/phase2_pipeline.metadata.json`: model identity, units, threshold, measured results and hashes.
+- `ml/reports/phase2/results.json`: full metrics at chosen thresholds and at 0.5, source/data checksums.
+- `ml/reports/phase2/split_indices.json`: exact zero-based row memberships.
+- `ml/reports/phase2/test_predictions.npz`: frozen test labels/scores for result plots.
+
+The training notebook verifies these generated files and source/data hashes rather than
+silently retraining when opened. Run the trainer first on fresh clones. The checked-in
+`docs/ml-phase2-metrics.json` is a reviewed snapshot of the measured run. Source hashes
+identify the uncommitted implementation at experiment time; Git HEAD records its base.
+
+Optional deterministic reproduction check (no candidate/threshold changes):
+
+```sh
+python -m ml.src.train --run-dir ml/reports/reproduction --model ml/models/reproduction_pipeline.joblib
+python -c "import json; from pathlib import Path; a=json.loads(Path('ml/reports/phase2/results.json').read_text()); b=json.loads(Path('ml/reports/reproduction/results.json').read_text()); assert a == b; print('Identical experiment results, model hash and score hash')"
+```
+
+Two runs were identical on the validated macOS ARM64 environment. Git commit identity
+in the JSON will naturally differ if rerunning from a later commit; compare data/source
+hashes, candidates, splits, test metrics and score hashes when reproducing across commits.
+Binary hashes can also vary across library/platform versions. Use the locked environment.
+
+`ml.src.predict.sensor_frame` validates the existing v1 JSON and maps only the six
+sensor inputs with unchanged Kelvin/rpm/Nm/min units. `device_id`/`timestamp_utc` never
+enter the model. The CLI uses a hand-written input fixture as an inference smoke check;
+its output is not a final HTTP response and does not implement risk bands or warnings.
+Only load your own trusted joblib artifacts with the checked-in code and locked libraries.
+
+Scores are uncalibrated classifier outputs, not real-world failure probabilities.
+The source is synthetic and labels current-record failure; no forecasting horizon is
+validated. Full-file EDA and potential generated dependencies limit generalization claims.
+The existing HTTP scaffold and Luca's IoT implementation remain unchanged. Next work is
+a separate FastAPI adapter, explicit risk/warning policy and Node-RED integration tests.

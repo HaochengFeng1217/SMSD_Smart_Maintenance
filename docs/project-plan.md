@@ -22,7 +22,7 @@ Planned ML deliverables include `EDA.ipynb`, `model_training.ipynb`, trained art
 
 ## Milestones from the discussion
 
-Step 1/2 update (19 November 2026): the environment, acquisition record and executed EDA are complete on `feature/ml`; see `step1-step2-validation.md`. Modeling and integration remain pending. Dates below are planning targets, not evidence of completion.
+Step 1–5 update (20 November 2026): environment, EDA, preprocessing, feature comparisons, training/selection and local export are complete on `feature/ml`; see `ml-phase2-results.md` and the historical `step1-step2-validation.md`. API and IoT integration remain pending. Dates below are planning targets, not evidence of completion.
 
 | Dates | Haocheng | Luca | Joint acceptance |
 | --- | --- | --- | --- |
