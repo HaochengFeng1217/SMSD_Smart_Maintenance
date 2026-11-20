@@ -8,7 +8,7 @@
 
 Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
 
-**Status: Steps 1–5 completed on `feature/ml` (20 November 2026).** The real Kaggle CSV has been analyzed and three model families compared. A full threshold-aware model pipeline is exported locally; see [ML setup](ml/README.md) and [measured Phase 2 results](docs/ml-phase2-results.md). API model integration, MQTT deployment validation and dashboard completion remain pending. Scores are uncalibrated and do not establish real-world reliability.
+**Status: ML pipeline and local FastAPI prediction service completed on `feature/ml` (20 November 2026).** The model, API tests and independent HTTP demo are verified. See [API launch and Luca integration guide](docs/api-integration.md), [Phase 3 evidence](docs/phase3-validation.md) and [measured ML results](docs/ml-phase2-results.md). IoT integration remains pending; classifier scores and risk bands do not establish real-world failure probabilities or reliability.
 
 ## Architecture
 

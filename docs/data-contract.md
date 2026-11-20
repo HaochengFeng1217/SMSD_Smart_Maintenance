@@ -19,13 +19,13 @@ Use the same object for MQTT topic `smart-maintenance/machine-001/telemetry` and
 
 `contracts/examples/sensor-input.json` is an illustrative hand-written fixture, not a raw dataset record. `device_id` and `timestamp_utc` are transport metadata and MUST be excluded from model features. The other six fields are model inputs. Labels and failure-type outcomes are forbidden. Node-RED forwards this same object to `/predict` and preserves request context to associate responses with the correct device. Replay timestamps indicate emission time, not historical observation time.
 
-## Successful prediction (future implementation)
+## Successful prediction
 
 HTTP 200 returns `predicted_failure` (boolean), `model_version` (non-empty string), `model_score` (finite number in [0,1]), `risk_level` (`low`, `medium`, `high`) and non-empty `warning` (display text). The fixture `prediction-output.example.json` preserves the discussion's **illustrative** 0.73/high/“Maschine überprüfen” example. The starter API does not serve this fixture as a real prediction.
 
-Haocheng must document the score meaning, calibration status, selected model/version, validation-based thresholds and warning policy before enabling 200 responses. No probability calibration, thresholds, safety guarantees or maintenance recommendations have been established. Never infer calibrated probability from a score alone. Luca should label any manual UI fixtures as MOCK and remove them from evaluation evidence.
+Phase 3 implements real predictions through `ml.api:app`; see `api-integration.md` for the artifact version, validation-selected decision threshold and explicitly unvalidated presentation bands/warnings. No probability calibration or industrial safety guarantees are established. Never infer calibrated probability from a score alone. Luca should label any manual UI fixtures as MOCK and remove them from evaluation evidence.
 
-## Error and health behavior
+## Historical scaffold error and health behavior
 
 - `GET /health`: HTTP 200 with `status: scaffold`, `model_ready: false`. Liveness only; not prediction readiness.
 - `POST /predict`: HTTP 422 `INVALID_INPUT` for schema-invalid JSON; 400 `INVALID_JSON` for malformed JSON; 415 `UNSUPPORTED_MEDIA_TYPE` for other content types; 413 `PAYLOAD_TOO_LARGE` above 16 KiB; 503 `MODEL_NOT_READY` for valid input until an evaluated model is integrated.
@@ -58,3 +58,18 @@ Seconds must be divided by 60 to obtain minutes. Metadata is not a predictor.
 are excluded from predictors and telemetry. Never reconstruct the target from
 failure flags or treat a replay timestamp as a historical observation timestamp.
 The allowlist in `ml/eda.py` and existing `iot.simulator.map_row` are checked together.
+
+## Phase 3 FastAPI runtime (20 November 2026)
+
+Use `python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000` for real
+predictions. The preceding scaffold behavior describes only the preserved legacy
+`ml.predict_api` entry point. Both use the same eight input/five output fields.
+FastAPI uses strict Pydantic validation plus the checked-in contract validator.
+The schemas are unchanged. `/health` reports actual model readiness; HTTP 200 on
+health alone is liveness, not readiness. Valid predictions return 200 when ready,
+503 otherwise. Error codes 400/413/415/422/503 and their documented meanings are
+preserved. `/docs` exposes OpenAPI. The authoritative installation, score bands,
+Node-RED addressing and runtime examples are in `api-integration.md`.
+The decision threshold is taken from the artifact; the medium boundary is half of
+that threshold as a presentation convention, not a test-optimized rule. Luca's
+joint acceptance and IoT implementation remain pending.

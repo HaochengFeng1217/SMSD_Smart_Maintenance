@@ -38,3 +38,11 @@ The earlier discussion states a 14 December demonstration, expected 13 January s
 ## Immediate handoff
 
 Haocheng: acquire dataset locally with provenance, write EDA, freeze feature/label mapping and reproducible split. Luca: run dry-run simulator, configure a local broker, then create/export Node-RED and ThingsBoard assets. Both: review v1 contract and demonstrate unavailable behavior before real predictions. Rebalance tasks if platform setup or modeling takes longer than estimated.
+
+## Phase 3 update (20 November 2026)
+
+Haocheng's local FastAPI prediction service, trusted-artifact loading, pytest API
+checks and independent HTTP client are implemented and verified; see
+`api-integration.md` and `phase3-validation.md`. Luca has not started implementation
+as reported by Haocheng; no IoT files were modified. Joint networking, transport,
+Node-RED/ThingsBoard integration and contract acceptance remain pending.

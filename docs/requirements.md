@@ -7,7 +7,7 @@ Unchecked items are planned work; repository initialization is not evidence of s
 - [x] Predict `Machine failure`; exclude UDI, Product ID and outcome fields TWF, HDF, PWF, OSF, RNF from predictors. Use only the six sensor feature fields, excluding device/time metadata; document any derived features.
 - [x] Compare Logistic Regression and Random Forest using reproducible splits/seed, train-only preprocessing, precision, recall, F1 and confusion matrices. Discuss false negatives and false positives; do not invent target metric values.
 - [x] Choose thresholds using training/validation evidence, keep test data held out, state calibration limitations and preserve the fitted preprocessing with the model.
-- [ ] Replace API 503 scaffold only after loading and testing the evaluated artifact; validate units, schema and feature order. Document model version and score semantics.
+- [x] Replace API 503 scaffold only after loading and testing the evaluated artifact; validate units, schema and feature order. Document model version and score semantics.
 - [ ] Replay records through MQTT → Node-RED → API → ThingsBoard; label record replay accurately and exclude labels from messages.
 - [ ] Dashboard shows temperatures, speed, torque_nm, risk/warning and unavailable/stale state. Do not claim a live industrial deployment.
 - [ ] Test malformed payloads, broker disconnects, duplicates, HTTP timeouts, API unavailability, dashboard updates and recovery. Record actual latency/delivery observations separately from ML KPIs.

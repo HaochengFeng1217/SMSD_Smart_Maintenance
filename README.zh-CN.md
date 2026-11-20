@@ -8,7 +8,7 @@
 
 Smart Maintenance 是由 **Haocheng Feng** 和 **Luca Siewecke** 共同完成的两人学生项目。项目目标是根据 AI4I 2020 数据记录识别机器故障风险，并通过物联网服务展示结果。
 
-**当前状态：已在 `feature/ml` 完成 Step 1–5（2026 年 11 月 20 日）。** 已分析实际 Kaggle CSV、比较三类模型，并在本地导出含预处理和固定阈值的完整模型；参见 [ML 运行说明](ml/README.md)和[实测 Phase 2 结果](docs/ml-phase2-results.md)。API 模型集成、MQTT 部署验证和仪表盘仍待完成。模型分数未经校准，不代表真实工业可靠性。
+**当前状态：已在 `feature/ml` 完成 ML 管线和本地 FastAPI 预测服务（2026 年 11 月 20 日）。** 已验证实际模型、API 测试及独立 HTTP 演示。参见 [API 启动与 Luca 集成指南](docs/api-integration.md)及[验证记录](docs/phase3-validation.md)。IoT 集成仍待完成，分数和风险等级不代表经过校准的真实故障概率。
 
 ## 系统架构
 

@@ -8,7 +8,7 @@
 
 Smart Maintenance ist ein studentisches Zweierprojekt von **Haocheng Feng** und **Luca Siewecke**. Ziel ist es, anhand von AI4I-2020-Datensätzen das Risiko eines Maschinenausfalls zu erkennen und über einen IoT-Service darzustellen.
 
-**Stand: Schritte 1–5 auf `feature/ml` abgeschlossen (20. November 2026).** Die tatsächliche Kaggle-CSV wurde analysiert und drei Modellfamilien wurden verglichen. Die vollständige Pipeline mit festgelegtem Schwellenwert ist lokal exportiert; siehe [ML-Einrichtung](ml/README.md) und [gemessene Phase-2-Ergebnisse](docs/ml-phase2-results.md). API-Modellintegration, MQTT-Validierung und Dashboard stehen noch aus. Scores sind nicht kalibriert und belegen keine reale Betriebszuverlässigkeit.
+**Stand: ML-Pipeline und lokaler FastAPI-Vorhersagedienst auf `feature/ml` abgeschlossen (20. November 2026).** Modell, API-Tests und unabhängige HTTP-Demo sind geprüft. Siehe [API-Start und Integration](docs/api-integration.md) und [Prüfnachweise](docs/phase3-validation.md). Die IoT-Integration steht noch aus; Scores und Risikostufen sind keine kalibrierten realen Ausfallwahrscheinlichkeiten.
 
 ## Architektur
 

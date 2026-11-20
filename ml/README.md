@@ -3,8 +3,9 @@
 Steps 1–5 now provide the locked environment, executed English EDA/preprocessing/model
 notebooks, reusable training/inference code and a locally exported threshold-aware model.
 Measured comparisons and limitations are in [Phase 2 results](../docs/ml-phase2-results.md).
-The existing standard-library API remains a contract scaffold and returns 503 for
-valid prediction requests until a model is evaluated and integrated.
+Phase 3 adds the real FastAPI service at `ml.api:app`. The existing standard-library
+`ml.predict_api` remains a historical scaffold and still returns 503. Use the FastAPI
+entry point for actual model predictions; see [integration guide](../docs/api-integration.md).
 
 ## 1. Branch and environment
 
@@ -146,3 +147,33 @@ The source is synthetic and labels current-record failure; no forecasting horizo
 validated. Full-file EDA and potential generated dependencies limit generalization claims.
 The existing HTTP scaffold and Luca's IoT implementation remain unchanged. Next work is
 a separate FastAPI adapter, explicit risk/warning policy and Node-RED integration tests.
+
+## 5. FastAPI and independent ML demo (Phase 3)
+
+After installing the ML environment above:
+
+```sh
+uv pip install --python .venv/bin/python -r ml/requirements-api.lock.txt
+source .venv/bin/activate
+# Only if the ignored model and metadata do not exist:
+python -m ml.src.train
+python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
+```
+
+In a second activated terminal at repository root:
+
+```sh
+curl -sS http://127.0.0.1:8000/health
+python -m ml.demo_client --limit 4 --delay 0.2
+python -m pytest -q
+```
+
+Training notebooks need not run to load an existing trusted artifact. Missing or
+incompatible model/metadata files produce unavailable health and 503 predictions.
+The API loads once per process; restart after changing artifacts. The local client
+uses real CSV samples and verifies an invalid request; it is independent ML testing,
+not Luca's IoT implementation or a chronological sensor stream. The five output
+fields and eight unit-labelled input fields remain unchanged. Scores and risk bands
+are not calibrated real-world probabilities. Full installation, curl, error handling,
+Node-RED host/Docker addressing and limitations: `docs/api-integration.md`.
+Actual Phase 3 verification: `docs/phase3-validation.md`.
