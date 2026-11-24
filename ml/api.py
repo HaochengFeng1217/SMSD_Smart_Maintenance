@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 import hashlib
 from importlib.metadata import version
+from io import BytesIO
 import json
 import logging
 import math
@@ -49,8 +50,17 @@ class PredictionOutput(BaseModel):
     model_version: str = Field(min_length=1)
 
 
-def error(code, message, status):
-    return JSONResponse({'error': {'code': code, 'message': message}}, status_code=status)
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+def error(code, message, status, headers=None):
+    return JSONResponse({'error': {'code': code, 'message': message}}, status_code=status, headers=headers)
 
 
 class PredictBodyLimit:
@@ -86,17 +96,23 @@ class PredictBodyLimit:
 
 def load_model(path):
     """Check local export metadata before unpickling; never load untrusted artifacts."""
+    path = Path(path)
     metadata = json.loads(path.with_suffix('.metadata.json').read_text())
-    if hashlib.sha256(path.read_bytes()).hexdigest() != metadata['model_sha256']:
+    artifact = path.read_bytes()
+    if hashlib.sha256(artifact).hexdigest() != metadata['model_sha256']:
         raise ValueError('Model checksum mismatch')
     for package, expected in metadata['packages'].items():
         if version(package) != expected:
             raise ValueError(f'Model environment mismatch: {package}')
-    model = joblib.load(path)
+    model = joblib.load(BytesIO(artifact))
     if not isinstance(model, FailureRiskModel) or not math.isfinite(model.threshold) or not 0 < model.threshold <= 1:
         raise ValueError('Invalid model wrapper or threshold')
+    if not isinstance(model.model_version, str) or not model.model_version.strip():
+        raise ValueError('Invalid model version')
     if model.threshold != metadata['threshold'] or model.model_version != metadata['model_version']:
         raise ValueError('Model metadata mismatch')
+    if not np.array_equal(model.pipeline.classes_, [0, 1]):
+        raise ValueError('Model must provide scores for classes 0 and 1 in that order')
     fixture = json.loads((CONTRACTS / 'examples/sensor-input.json').read_text())
     scores = model.predict_proba(sensor_frame(fixture))
     if scores.shape != (1, 2) or not np.isfinite(scores).all() or not ((scores >= 0) & (scores <= 1)).all():
@@ -144,16 +160,24 @@ def create_app(model_path=None):
         if malformed:
             return error('INVALID_JSON', 'Malformed JSON.', 400)
         # Never echo raw values (including NaN) or internal exception objects.
-        fields = ', '.join('.'.join(str(x) for x in e['loc']) for e in exc.errors())
-        return error('INVALID_INPUT', f'Invalid sensor input at: {fields}. See /docs for required types and units.', 422)
+        fields = sorted({item['loc'][1] for item in exc.errors()
+                         if len(item['loc']) > 1 and item['loc'][1] in SensorInput.model_fields})
+        guidance = 'See /docs for required fields, types and units.'
+        if fields:
+            guidance = f'Check {", ".join(fields)}. {guidance}'
+        return error('INVALID_INPUT', guidance, 422)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request, exc):
+        if exc.status_code == 400:
+            return error('INVALID_JSON', 'Malformed JSON.', 400)
         if exc.status_code == 404:
             return error('NOT_FOUND', 'Unknown endpoint.', 404)
         if exc.status_code == 405:
-            return error('METHOD_NOT_ALLOWED', 'Unsupported HTTP method.', 405)
-        return error(str(exc.detail), 'The model is unavailable; check /health and server logs.', exc.status_code)
+            return error('METHOD_NOT_ALLOWED', 'Unsupported HTTP method.', 405, headers=exc.headers)
+        if exc.status_code == 503:
+            return error(str(exc.detail), 'Prediction unavailable. Check /health and server logs.', 503)
+        return error('HTTP_ERROR', 'Request could not be completed.', exc.status_code, headers=exc.headers)
 
     @app.get('/health')
     def health():
@@ -165,7 +189,13 @@ def create_app(model_path=None):
                 'score_semantics': 'Uncalibrated classifier score, not a real-world failure probability.',
                 'error_code': app.state.model_error}
 
-    @app.post('/predict', response_model=PredictionOutput)
+    @app.post('/predict', response_model=PredictionOutput, responses={
+        400: {'model': ErrorResponse, 'description': 'Malformed JSON'},
+        413: {'model': ErrorResponse, 'description': 'Payload exceeds 16 KiB'},
+        415: {'model': ErrorResponse, 'description': 'Expected application/json'},
+        422: {'model': ErrorResponse, 'description': 'Invalid sensor input'},
+        503: {'model': ErrorResponse, 'description': 'Prediction unavailable'},
+    })
     def predict(payload: SensorInput):
         model = app.state.model
         if model is None:
@@ -174,8 +204,8 @@ def create_app(model_path=None):
             return risk_response(model, payload.model_dump())
         except Exception:
             LOGGER.exception('Inference failed')
-            app.state.model = None
-            app.state.model_error = 'INFERENCE_FAILED'
+            # This prediction failed. The startup-verified artifact stays available
+            # to later requests, which may supply different measurements.
             raise HTTPException(503, 'INFERENCE_FAILED')
 
     return app

@@ -135,7 +135,8 @@ is claimed from adding this service.
 | 413 | PAYLOAD_TOO_LARGE | Keep the request <=16 KiB |
 | 415 | UNSUPPORTED_MEDIA_TYPE | Set Content-Type: application/json |
 | 422 | INVALID_INPUT | Fix missing/extra fields, types, units or physical domain |
-| 503 | MODEL_NOT_READY / INFERENCE_FAILED | Show unavailable; inspect service/model |
+| 503 | MODEL_NOT_READY | Show unavailable. Check the startup logs and artifact pair. |
+| 503 | INFERENCE_FAILED | Show this prediction as unavailable. Check server logs. Later requests are still evaluated. |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED | Check URL and HTTP method |
 
 Errors have `{"error":{"code":"...","message":"..."}}`. Never interpret an
@@ -167,6 +168,7 @@ With the server running, in another activated terminal:
 ```sh
 python -m ml.demo_client --limit 4 --delay 0.2
 python -m pytest -q
+SMSD_TEST_REAL_MODEL=1 python -m pytest -q
 ```
 
 The client reads the real CSV, converts selected records using the existing mapping,
@@ -177,10 +179,16 @@ experiment. Positions are sample choices, not chronological telemetry. Timestamp
 are replay emission times. The client resides in ML and does not replace Luca's
 simulator, MQTT, Node-RED or ThingsBoard work.
 
-If the dataset is unavailable, the checked-in JSON fixture can test the contract,
-but it is not evaluation data. A real trusted model artifact is still required for
-predictions. Full pytest execution requires the real regenerated model and CSV;
-missing files must be fixed rather than silently replaced with mock predictions.
+If you have the local model and metadata but lack the CSV, run
+`python -m ml.demo_client --fixture` to send the explicitly labelled, hand-written
+contract example. The server still computes the prediction from the loaded model.
+
+The default pytest suite fits a small temporary model and checks loading,
+prediction, validation and recovery without downloading a dataset. The opt-in
+`SMSD_TEST_REAL_MODEL=1` run also checks the locally generated AI4I model against
+six actual CSV rows. These tests use an in-process client and need no running
+Uvicorn process. Both exercises verify API behavior. The separate Phase 2 test
+split supplies the model performance measurements.
 
 The synthetic AI4I data labels failure in the current record. It provides no reliable
 real timestamped machine history and establishes no time-to-failure or RUL capability.

@@ -1,4 +1,4 @@
-# SMSD_Smart_Maintenance
+# Smart Maintenance
 
 <p>
 <a href="README.md"><kbd>English</kbd></a>
@@ -6,59 +6,66 @@
 <a href="README.zh-CN.md"><kbd>中文</kbd></a>
 </p>
 
-Smart Maintenance ist ein studentisches Zweierprojekt von **Haocheng Feng** und **Luca Siewecke**. Ziel ist es, anhand von AI4I-2020-Datensätzen das Risiko eines Maschinenausfalls zu erkennen und über einen IoT-Service darzustellen.
+Ein Hochschulprojekt von **Haocheng Feng** und **Luca Siewecke** im Modul *Smart Services und -Devices* an der Hochschule Bielefeld. Der ML-Dienst erkennt Ausfälle in einzelnen synthetischen Fertigungsdatensätzen aus AI4I 2020. Die geplante IoT-Anbindung soll Messwerte und Modellausgaben in ThingsBoard anzeigen.
 
-**Stand: ML-Pipeline und lokaler FastAPI-Vorhersagedienst auf `feature/ml` abgeschlossen (20. November 2026).** Modell, API-Tests und unabhängige HTTP-Demo sind geprüft. Siehe [API-Start und Integration](docs/api-integration.md) und [Prüfnachweise](docs/phase3-validation.md). Die IoT-Integration steht noch aus; Scores und Risikostufen sind keine kalibrierten realen Ausfallwahrscheinlichkeiten.
+Die Trainingspipeline, der FastAPI-Dienst und die eigenständige HTTP-Demo sind auf `feature/ml` verfügbar. Die gemeinsame Anbindung über MQTT, Node-RED und ThingsBoard steht noch aus. Siehe [Prüfnachweise](docs/phase3-validation.md) und [API-Integrationsleitfaden](docs/api-integration.md).
 
-## Architektur
+## Modellergebnisse
 
-Wiedergabe von Datensätzen → Sensorsimulator → Mosquitto MQTT → Node-RED → HTTP-Vorhersage-API → Node-RED → ThingsBoard-Dashboard.
+Der ausgewählte Random Forest verwendet sechs Modelleingaben sowie Temperaturdifferenz und mechanische Leistung. Modell und Schwellenwert wurden anhand des Validierungssatzes ausgewählt. Bei einem Schwellenwert von **0,23906** erzielte das Modell folgende Ergebnisse auf dem Testsatz mit 2.000 Datensätzen.
 
-Bei der Wiedergabe werden unabhängige Datensätze abgespielt; es handelt sich nicht um eine reale Maschinenzeitreihe. ThingsBoard ist das vorgesehene Hauptdashboard. OPC UA wird im Bericht diskutiert, ist hier aber nicht implementiert.
+| Precision | Recall | F1 | Average Precision | Erkannte Ausfälle | Übersehene Ausfälle | Fehlalarme |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 83,58 % | 82,35 % | 82,96 % | 0,8821 | 56 von 68 | 12 | 11 |
 
-## Zuständigkeiten (angestrebter Aufwand etwa 50:50)
+AI4I 2020 besteht aus synthetischen Daten. Die Zielvariable beschreibt einen Ausfall im jeweiligen Datensatz. Die Scores sind unkalibriert. Details zur Aufteilung, zum Modellvergleich und zu den Grenzen der Übertragbarkeit stehen im [Versuchsbericht](docs/ml-phase2-results.md).
 
-| Bereich | Federführung | Gemeinsame Aufgaben |
-| --- | --- | --- |
-| EDA, Datenbereinigung, Features, ML-Training und -Evaluation, Vorhersage-API | Haocheng | Prüfung der Schnittstellenvereinbarung und Integration |
-| Sensorsimulator, MQTT, Node-RED, ThingsBoard, Dashboard und Warnungen | Luca | Prüfung der Schnittstellenvereinbarung und Integration |
-| Integration, Tests, Bericht, Folien und Demo | Beide | Ausgewogene Beiträge und gegenseitiges Review |
+## ML-Demo starten
 
-## Repository-Struktur
-
-- `ml/`: API-Grundgerüst, Aufgabenübersicht für EDA und Training sowie Platzhalter für Notebooks und Modelle.
-- `iot/`: Grundgerüst eines CSV-Replay-Simulators und Anleitungen zu MQTT, Node-RED und ThingsBoard.
-- `docs/`: Projektplan, Anforderungen, Datenvertrag, Hinweise zur Reproduzierbarkeit und Berichtsgliederung.
-- `data/`: Hinweise zur Datenherkunft sowie von Git ignorierte lokale Verzeichnisse für Rohdaten und verarbeitete Daten.
-- `tests/`: Prüfungen für Datenvertrag, Simulator und API-Grundgerüst mit der Python-Standardbibliothek.
-
-## Schnellstart (ohne Daten, Broker oder Modell)
-
-Im Hauptverzeichnis des Repositorys mit Python 3.9 oder neuer ausführen. Python 3.11 ist als gemeinsame Teamumgebung vorgesehen:
+Die Demo verwendet Python 3.11.11 und [uv](https://docs.astral.sh/uv/getting-started/installation/). Für eine neue lokale Kopie:
 
 ```sh
-python3 -m venv .venv
+git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+cd SMSD_Smart_Maintenance
+uv python install 3.11.11
+uv venv --python 3.11.11 .venv
 source .venv/bin/activate
-python -m unittest discover -s tests -v
-python -m iot.simulator --example
-python -m ml.predict_api
+uv pip sync ml/requirements.lock.txt
+uv pip install -r ml/requirements-api.lock.txt
 ```
 
-In einem weiteren Terminal:
+Die [CSV-Datei herunterladen](ml/README.md#2-get-the-dataset) und unter `data/raw/ai4i2020.csv` ablegen. Anschließend das lokale Modell erzeugen und die API starten.
 
 ```sh
-curl http://127.0.0.1:8000/health
-curl -i -H 'Content-Type: application/json' \
-  --data-binary @docs/contracts/examples/sensor-input.json \
-  http://127.0.0.1:8000/predict
+python -m ml.src.train
+python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
 ```
 
-`/health` meldet `model_ready: false`; eine gültige Anfrage an `/predict` liefert **503 MODEL_NOT_READY**. Es werden keine Vorhersagen erfunden. Ungültige Eingaben liefern den Status 422. Der Server dient als lokales Entwicklungsgrundgerüst und ist nicht für den Produktivbetrieb vorgesehen.
+In einem zweiten Terminal zum Repository wechseln, dieselbe Umgebung aktivieren und die Demo ausführen.
 
-Für den optionalen MQTT-Publisher ist `python -m pip install -r iot/requirements.txt` erforderlich. Pakete für ML-Experimente sind separat in `ml/requirements.txt` aufgeführt; für die Prüfungen des Grundgerüsts werden sie nicht benötigt. Hinweise zu Einrichtung, Datenbeschaffung, Experimentprotokollen und Einschränkungen stehen unter [Reproduzierbarkeit](docs/reproducibility.md).
+```sh
+curl -fsS http://127.0.0.1:8000/health
+python -m ml.demo_client --limit 4
+```
 
-## Zusammenarbeit
+Die Statusantwort sollte `model_ready: true` enthalten. Der Client sendet vier Datensätze und prüft, ob die API eine ungültige Anfrage ablehnt. Bei laufendem Server steht die [interaktive API-Dokumentation](http://127.0.0.1:8000/docs) zur Verfügung. Der [ML-Leitfaden](ml/README.md) beschreibt die Tests, die Ausführung der Notebooks und die Modellartefakte.
 
-Verwendet Branches wie `haocheng/ml-baseline` und `luca/iot-replay` und prüft Änderungen vor dem Zusammenführen gemeinsam. Stimmt Änderungen am Datenvertrag ab, bevor eine der beiden Seiten angepasst wird. Rohdaten, Zugangsdaten, lokale Umgebungsdateien und trainierte Modellartefakte dürfen nicht eingecheckt werden. `.env.example` dokumentiert lediglich die Variablennamen; tatsächliche Werte werden über die lokale Umgebung bereitgestellt. Eine automatische `.env`-Ladefunktion ist nicht enthalten.
+## Architektur und Zuständigkeiten
 
-Beginnt mit dem [Projektplan](docs/project-plan.md), den [Anforderungen](docs/requirements.md), dem [JSON-Datenvertrag](docs/data-contract.md) und den Aufgabenbeschreibungen für [ML](ml/README.md) und [IoT](iot/README.md). Die verlinkten Detaildokumente sind derzeit auf Englisch.
+| Ablauf | Datenpfad | Zuständig |
+| --- | --- | --- |
+| Eigenständige ML-Demo | AI4I-2020-CSV → HTTP-Democlient → FastAPI → Modellscore und Ausfallindikator | Haocheng |
+| Geplante IoT-Anbindung | CSV-Replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
+| Projektabschluss | Integrationstests, Dokumentation und Präsentation | Beide |
+
+Der [JSON-Vertrag v1](docs/data-contract.md) definiert die Schnittstelle. Der [API-Integrationsleitfaden](docs/api-integration.md) beschreibt Anfrage und Antwort, Maßeinheiten, Verfügbarkeit, Fehler und die Adressierung in Node-RED.
+
+| Pfad | Inhalt |
+| --- | --- |
+| [`ml/`](ml/README.md) | Notebooks für Datenanalyse, Aufbereitung und Training, Modellexport, FastAPI und Democlient |
+| [`iot/`](iot/README.md) | Grundgerüst für die CSV-Wiedergabe und IoT-Anleitungen |
+| [`tests/`](tests/) | Tests für Datensatz, Modell, Simulator, Datenvertrag und API |
+| [`data/`](data/README.md) | Ablage und Herkunft der Daten |
+| [`docs/`](docs/) | [Projektplan](docs/project-plan.md), [Anforderungen](docs/requirements.md) und [Übergabe an Luca](docs/luca-handoff.md) |
+
+ML-Änderungen erfolgen auf `feature/ml`. Änderungen am gemeinsamen JSON-Vertrag stimmen beide Projektmitglieder ab. Rohdaten, Zugangsdaten, lokale Umgebungen und trainierte Modelle bleiben außerhalb von Git.

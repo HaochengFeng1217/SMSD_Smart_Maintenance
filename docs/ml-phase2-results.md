@@ -141,10 +141,8 @@ score is uncalibrated and is not a real-world failure probability. There is no e
 risk-band mapping, operational alarm-cost target or safety guarantee. Luca's v1 acceptance
 is still not recorded. No MQTT/Node-RED/ThingsBoard deployment was tested in this phase.
 
-Next: implement a separate FastAPI adapter around the trusted saved wrapper, preserve the
-existing input/output schema, explicitly define risk bands/warnings and score semantics,
-add readiness/load-failure tests and integrate with Luca. The current HTTP scaffold correctly
-continues to return MODEL_NOT_READY; no full API was added without that integration work.
+Phase 3 later added the FastAPI adapter, readiness checks and documented presentation bands.
+For current service setup and Luca’s integration steps, see [the API guide](api-integration.md).
 
 ## Reproduce
 
@@ -153,7 +151,7 @@ See `ml/README.md` for environment/data setup. From the repository root:
 ```sh
 source .venv/bin/activate
 python -m ml.src.train
-python -m unittest discover -s tests -v
+python -m pytest -q
 python -m ml.run_eda ml/notebooks/EDA.ipynb ml/notebooks/02_preprocessing.ipynb ml/notebooks/03_model_training.ipynb
 python -m ml.src.predict --input docs/contracts/examples/sensor-input.json
 ```

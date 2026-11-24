@@ -1,4 +1,4 @@
-# SMSD_Smart_Maintenance
+# Smart Maintenance
 
 <p>
 <a href="README.md"><kbd><strong>English</strong></kbd></a>
@@ -6,59 +6,66 @@
 <a href="README.zh-CN.md"><kbd>中文</kbd></a>
 </p>
 
-Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
+A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The ML service flags failure in individual synthetic manufacturing records from AI4I 2020. The planned IoT integration will display the readings and model output in ThingsBoard.
 
-**Status: ML pipeline and local FastAPI prediction service completed on `feature/ml` (20 November 2026).** The model, API tests and independent HTTP demo are verified. See [API launch and Luca integration guide](docs/api-integration.md), [Phase 3 evidence](docs/phase3-validation.md) and [measured ML results](docs/ml-phase2-results.md). IoT integration remains pending; classifier scores and risk bands do not establish real-world failure probabilities or reliability.
+The training pipeline, FastAPI service and independent HTTP demo are available on `feature/ml`. Joint MQTT, Node-RED and ThingsBoard integration is pending. See the [verification record](docs/phase3-validation.md) and [API integration guide](docs/api-integration.md).
 
-## Architecture
+## Model results
 
-Dataset record replay → Sensor simulator → Mosquitto MQTT → Node-RED → HTTP prediction API → Node-RED → ThingsBoard dashboard.
+The selected Random Forest uses the six model inputs plus temperature difference and mechanical power. Model and threshold selection used the validation split. At the selected threshold of **0.23906**, the model achieved the following on the 2,000-row test split.
 
-Replay represents independent dataset records; it is not a real machine time series. ThingsBoard is the primary dashboard. OPC UA is a report discussion topic; it is not implemented here.
+| Precision | Recall | F1 | Average precision | Failures detected | Missed failures | False alarms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 83.58% | 82.35% | 82.96% | 0.8821 | 56 of 68 | 12 | 11 |
 
-## Ownership (approximately 50:50 effort)
+AI4I 2020 is synthetic, and the label indicates failure in the current record. Scores are uncalibrated. See the [experiment report](docs/ml-phase2-results.md) for the split, model comparison and limits on generalization.
 
-| Area | Lead | Shared responsibilities |
-| --- | --- | --- |
-| EDA, cleaning, features, ML training/evaluation, prediction API | Haocheng | Contract review and integration |
-| Sensor simulator, MQTT, Node-RED, ThingsBoard, dashboard/alerts | Luca | Contract review and integration |
-| Integration, tests, report, slides, demo | Both | Balanced contributions and peer review |
+## Run the ML demo
 
-## Repository map
-
-- `ml/`: API starter, EDA/training task outline, notebook and model placeholders.
-- `iot/`: CSV replay simulator starter and MQTT, Node-RED, ThingsBoard guidance.
-- `docs/`: project plan, requirements, data contract, reproducibility and report outline.
-- `data/`: provenance instructions and ignored local raw/processed data directories.
-- `tests/`: contract, simulator and API starter checks using Python's standard library.
-
-## Quick start (no data, broker or model needed)
-
-From the repository root, using Python 3.9 or newer (3.11 is the intended team environment):
+The demo uses Python 3.11.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/). From a fresh checkout:
 
 ```sh
-python3 -m venv .venv
+git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+cd SMSD_Smart_Maintenance
+uv python install 3.11.11
+uv venv --python 3.11.11 .venv
 source .venv/bin/activate
-python -m unittest discover -s tests -v
-python -m iot.simulator --example
-python -m ml.predict_api
+uv pip sync ml/requirements.lock.txt
+uv pip install -r ml/requirements-api.lock.txt
 ```
 
-In another terminal:
+[Download the CSV](ml/README.md#2-get-the-dataset) to `data/raw/ai4i2020.csv`, then generate the local model and start the API.
 
 ```sh
-curl http://127.0.0.1:8000/health
-curl -i -H 'Content-Type: application/json' \
-  --data-binary @docs/contracts/examples/sensor-input.json \
-  http://127.0.0.1:8000/predict
+python -m ml.src.train
+python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
 ```
 
-`/health` reports `model_ready: false`; a valid `/predict` request returns **503 MODEL_NOT_READY**. No prediction is fabricated. Invalid input returns 422. The server is a local development scaffold, not a production deployment.
+In a second terminal at the repository root, activate the same environment and run the demo.
 
-The optional MQTT publisher requires `python -m pip install -r iot/requirements.txt`. ML experiment packages are listed separately in `ml/requirements.txt`; they are not required for the starter checks. See [reproducibility](docs/reproducibility.md) for setup, data acquisition, experiment logging and limitations.
+```sh
+curl -fsS http://127.0.0.1:8000/health
+python -m ml.demo_client --limit 4
+```
 
-## Working together
+Check for `model_ready: true`. The client sends four dataset records and verifies that the API rejects an invalid request. Open [interactive API documentation](http://127.0.0.1:8000/docs) while the server is running. See the [ML guide](ml/README.md) for tests, notebook execution and artifact handling.
 
-Use branches such as `haocheng/ml-baseline` and `luca/iot-replay`; review changes together before merging. Agree contract changes before modifying either side. Never commit raw data, credentials, local environment files or trained artifacts. `.env.example` documents names only; load real values through the local environment. There is no automatic `.env` loader.
+## Architecture and ownership
 
-Start with the [project plan](docs/project-plan.md), [requirements](docs/requirements.md), [JSON contract](docs/data-contract.md) and [ML](ml/README.md) / [IoT](iot/README.md) task guides.
+| Workflow | Path | Owner |
+| --- | --- | --- |
+| Independent ML demo | AI4I 2020 CSV → HTTP demo client → FastAPI → model score and failure flag | Haocheng |
+| Planned IoT integration | CSV replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
+| Project delivery | Integration testing, documentation and presentation | Both |
+
+The [v1 JSON contract](docs/data-contract.md) is the interface between the two parts. The [API integration guide](docs/api-integration.md) covers the request and response, units, readiness, errors and Node-RED addressing.
+
+| Path | Contents |
+| --- | --- |
+| [`ml/`](ml/README.md) | EDA, preprocessing and training notebooks, model export, FastAPI and demo client |
+| [`iot/`](iot/README.md) | CSV replay starter and IoT component guides |
+| [`tests/`](tests/) | Dataset, model, simulator, contract and API tests |
+| [`data/`](data/README.md) | Data placement and provenance |
+| [`docs/`](docs/) | [Project plan](docs/project-plan.md), [requirements](docs/requirements.md), and [Luca handoff](docs/luca-handoff.md) |
+
+Develop ML changes on `feature/ml` and review shared contract changes together. Keep raw data, credentials, local environments and trained models out of Git.

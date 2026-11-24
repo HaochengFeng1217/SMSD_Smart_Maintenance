@@ -18,11 +18,11 @@ Goal: an AI4I 2020 record-replay prototype joining ML risk recognition to an IoT
 | Warnings and tests | Define evidence-based risk policy | Render warnings, unavailable/stale status, transport/reconnect tests |
 | Integration and final outputs | Shared tests, report, slides, rehearsal and peer review | Shared tests, report, slides, rehearsal and peer review |
 
-Planned ML deliverables include `EDA.ipynb`, `model_training.ipynb`, trained artifact, prediction API and evaluation report. IoT deliverables include simulator, sanitized Node-RED flow JSON, sanitized ThingsBoard dashboard JSON and test records. Only starters/placeholders exist now.
+The ML deliverables on `feature/ml` include the [executed notebooks](../ml/notebooks), a reproducible model export, the [prediction API](api-integration.md) and the [evaluation report](ml-phase2-results.md). The IoT deliverables are the simulator, sanitized Node-RED flow and ThingsBoard dashboard exports, and integration test records.
 
 ## Milestones from the discussion
 
-Step 1–5 update (20 November 2026): environment, EDA, preprocessing, feature comparisons, training/selection and local export are complete on `feature/ml`; see `ml-phase2-results.md` and the historical `step1-step2-validation.md`. API and IoT integration remain pending. Dates below are planning targets, not evidence of completion.
+The dates below are the planning targets from the discussion. See the [ML evaluation report](ml-phase2-results.md) and [local API verification](phase3-validation.md) for what was measured.
 
 | Dates | Haocheng | Luca | Joint acceptance |
 | --- | --- | --- | --- |
@@ -37,12 +37,13 @@ The earlier discussion states a 14 December demonstration, expected 13 January s
 
 ## Immediate handoff
 
-Haocheng: acquire dataset locally with provenance, write EDA, freeze feature/label mapping and reproducible split. Luca: run dry-run simulator, configure a local broker, then create/export Node-RED and ThingsBoard assets. Both: review v1 contract and demonstrate unavailable behavior before real predictions. Rebalance tasks if platform setup or modeling takes longer than estimated.
+1. Haocheng starts the local API and demonstrates model readiness, one valid
+   prediction and one rejected payload. See [API setup](api-integration.md).
+2. Luca confirms the reachable API address and connects the MQTT replay,
+   Node-RED and ThingsBoard components.
+3. Both review the [v1 contract](data-contract.md) and verify success,
+   unavailable/stale behavior and recovery on the joint setup.
 
-## Phase 3 update (20 November 2026)
-
-Haocheng's local FastAPI prediction service, trusted-artifact loading, pytest API
-checks and independent HTTP client are implemented and verified; see
-`api-integration.md` and `phase3-validation.md`. Luca has not started implementation
-as reported by Haocheng; no IoT files were modified. Joint networking, transport,
-Node-RED/ThingsBoard integration and contract acceptance remain pending.
+The [local Phase 3 verification](phase3-validation.md) covers Haocheng's
+FastAPI service, trusted model load, API tests and independent HTTP client.
+The joint setup still requires a separate integration test.

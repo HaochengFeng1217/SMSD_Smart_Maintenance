@@ -1,4 +1,4 @@
-# SMSD_Smart_Maintenance
+# Smart Maintenance
 
 <p>
 <a href="README.md"><kbd>English</kbd></a>
@@ -6,59 +6,66 @@
 <a href="README.zh-CN.md"><kbd><strong>中文</strong></kbd></a>
 </p>
 
-Smart Maintenance 是由 **Haocheng Feng** 和 **Luca Siewecke** 共同完成的两人学生项目。项目目标是根据 AI4I 2020 数据记录识别机器故障风险，并通过物联网服务展示结果。
+这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。ML 服务识别 AI4I 2020 合成制造数据中的单条记录是否发生故障。后续将通过 IoT 集成在 ThingsBoard 展示测量值和模型输出。
 
-**当前状态：已在 `feature/ml` 完成 ML 管线和本地 FastAPI 预测服务（2026 年 11 月 20 日）。** 已验证实际模型、API 测试及独立 HTTP 演示。参见 [API 启动与 Luca 集成指南](docs/api-integration.md)及[验证记录](docs/phase3-validation.md)。IoT 集成仍待完成，分数和风险等级不代表经过校准的真实故障概率。
+`feature/ml` 已提供训练管线、FastAPI 服务和独立 HTTP 演示。MQTT、Node-RED 和 ThingsBoard 有待联调。[验证记录](docs/phase3-validation.md) · [API 集成指南](docs/api-integration.md)
 
-## 系统架构
+## 模型结果
 
-数据记录回放 → 传感器模拟器 → Mosquitto MQTT → Node-RED → HTTP 预测 API → Node-RED → ThingsBoard 仪表盘。
+最终选用的随机森林使用六项基础输入，并加入温差和机械功率。模型与决策阈值在验证集上选定。以 **0.23906** 为阈值，模型在 2,000 条测试记录上得到以下结果。
 
-回放对象是数据集中的独立记录，不代表真实机器的连续时间序列。ThingsBoard 是主要仪表盘。OPC UA 作为报告中的讨论主题，目前尚未实现。
+| 精确率 | 召回率 | F1 | 平均精确率（AP） | 检出的故障 | 漏报 | 误报 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 83.58% | 82.35% | 82.96% | 0.8821 | 56 / 68 | 12 | 11 |
 
-## 任务分工（投入尽量保持 50:50）
+AI4I 2020 是合成数据，标签表示当前记录是否发生故障，模型分数未经校准。数据划分、模型比较和适用范围见[实验报告](docs/ml-phase2-results.md)。
 
-| 工作范围 | 主要负责人 | 共同职责 |
-| --- | --- | --- |
-| 探索性数据分析（EDA）、数据清洗、特征工程、ML 训练与评估、预测 API | Haocheng | 接口契约评审与集成 |
-| 传感器模拟器、MQTT、Node-RED、ThingsBoard、仪表盘与警报 | Luca | 接口契约评审与集成 |
-| 集成、测试、报告、幻灯片和演示 | 双方 | 均衡投入并相互评审 |
+## 运行 ML 演示
 
-## 仓库目录
-
-- `ml/`：API 脚手架、EDA 与训练任务说明，以及 Notebook 和模型占位目录。
-- `iot/`：CSV 回放模拟器脚手架，以及 MQTT、Node-RED 和 ThingsBoard 指南。
-- `docs/`：项目计划、需求、数据契约、复现说明和报告提纲。
-- `data/`：数据来源记录说明，以及已由 Git 忽略的本地原始数据和处理后数据目录。
-- `tests/`：使用 Python 标准库编写的契约、模拟器和 API 脚手架检查。
-
-## 快速开始（无需数据、MQTT Broker 或模型）
-
-在仓库根目录执行以下命令，使用 Python 3.9 或更新版本（团队计划统一使用 3.11）：
+演示使用 Python 3.11.11 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。首次克隆时执行以下命令。
 
 ```sh
-python3 -m venv .venv
+git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+cd SMSD_Smart_Maintenance
+uv python install 3.11.11
+uv venv --python 3.11.11 .venv
 source .venv/bin/activate
-python -m unittest discover -s tests -v
-python -m iot.simulator --example
-python -m ml.predict_api
+uv pip sync ml/requirements.lock.txt
+uv pip install -r ml/requirements-api.lock.txt
 ```
 
-在另一个终端中执行：
+[下载 CSV](ml/README.md#2-get-the-dataset)并保存为 `data/raw/ai4i2020.csv`，再生成本地模型并启动 API。
 
 ```sh
-curl http://127.0.0.1:8000/health
-curl -i -H 'Content-Type: application/json' \
-  --data-binary @docs/contracts/examples/sensor-input.json \
-  http://127.0.0.1:8000/predict
+python -m ml.src.train
+python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
 ```
 
-`/health` 返回 `model_ready: false`；有效的 `/predict` 请求返回 **503 MODEL_NOT_READY**，不会编造预测结果。无效输入返回 422。当前服务器仅用于本地开发，不是生产部署。
+另开一个终端，进入仓库根目录并激活同一个环境，然后执行以下命令。
 
-可选的 MQTT 发布功能需要先执行 `python -m pip install -r iot/requirements.txt`。ML 实验依赖单独列在 `ml/requirements.txt` 中，运行脚手架检查不需要安装这些依赖。环境配置、数据获取、实验记录和当前限制见[复现说明](docs/reproducibility.md)。
+```sh
+curl -fsS http://127.0.0.1:8000/health
+python -m ml.demo_client --limit 4
+```
 
-## 协作方式
+确认健康检查返回 `model_ready: true`。客户端会发送四条数据集记录，并验证 API 拒绝无效请求。服务器运行时可打开[交互式 API 文档](http://127.0.0.1:8000/docs)。测试、Notebook 执行与模型产物说明见 [ML 指南](ml/README.md)。
 
-使用 `haocheng/ml-baseline` 和 `luca/iot-replay` 等分支，并在合并前共同评审改动。任何接口契约变更都应先达成一致，再分别修改两侧实现。不要提交原始数据、凭据、本地环境文件或训练产物。`.env.example` 仅用于说明配置项名称；真实值应通过本地环境加载。目前没有自动加载 `.env` 的功能。
+## 架构与分工
 
-建议先阅读[项目计划](docs/project-plan.md)、[需求清单](docs/requirements.md)、[JSON 契约](docs/data-contract.md)，以及 [ML](ml/README.md) / [IoT](iot/README.md) 任务指南。上述详细文档目前为英文。
+| 流程 | 数据路径 | 负责人 |
+| --- | --- | --- |
+| 独立 ML 演示 | AI4I 2020 CSV → HTTP 演示客户端 → FastAPI → 模型分数与故障标记 | Haocheng |
+| 计划中的 IoT 集成 | CSV 回放 → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca（IoT）、Haocheng（API） |
+| 项目交付 | 集成测试、文档和演示 | 双方 |
+
+两个部分通过 [v1 JSON 契约](docs/data-contract.md)对接。[API 集成指南](docs/api-integration.md)说明请求与响应、单位、就绪状态、错误和 Node-RED 地址配置。
+
+| 目录 | 内容 |
+| --- | --- |
+| [`ml/`](ml/README.md) | 数据分析、预处理和训练 Notebook、模型导出、FastAPI 与演示客户端 |
+| [`iot/`](iot/README.md) | CSV 回放基础代码与 IoT 指南 |
+| [`tests/`](tests/) | 数据集、模型、模拟器、契约和 API 测试 |
+| [`data/`](data/README.md) | 数据存放路径与来源说明 |
+| [`docs/`](docs/) | [项目计划](docs/project-plan.md)、[需求清单](docs/requirements.md)和 [Luca 交接文档](docs/luca-handoff.md) |
+
+ML 改动在 `feature/ml` 开发，接口契约改动由双方评审。原始数据、凭据、本地环境和训练模型保留在 Git 之外。

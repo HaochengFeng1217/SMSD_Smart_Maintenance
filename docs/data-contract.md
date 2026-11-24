@@ -25,12 +25,25 @@ HTTP 200 returns `predicted_failure` (boolean), `model_version` (non-empty strin
 
 Phase 3 implements real predictions through `ml.api:app`; see `api-integration.md` for the artifact version, validation-selected decision threshold and explicitly unvalidated presentation bands/warnings. No probability calibration or industrial safety guarantees are established. Never infer calibrated probability from a score alone. Luca should label any manual UI fixtures as MOCK and remove them from evaluation evidence.
 
-## Historical scaffold error and health behavior
+## HTTP runtime
 
-- `GET /health`: HTTP 200 with `status: scaffold`, `model_ready: false`. Liveness only; not prediction readiness.
-- `POST /predict`: HTTP 422 `INVALID_INPUT` for schema-invalid JSON; 400 `INVALID_JSON` for malformed JSON; 415 `UNSUPPORTED_MEDIA_TYPE` for other content types; 413 `PAYLOAD_TOO_LARGE` above 16 KiB; 503 `MODEL_NOT_READY` for valid input until an evaluated model is integrated.
-- Unknown paths return 404 `NOT_FOUND`.
-- Error body: `{"error":{"code":"MODEL_NOT_READY","message":"No trained model is integrated."}}`.
+Run `ml.api:app` for real predictions. `GET /health` returns HTTP 200 and
+`model_ready`, which reports whether startup successfully loaded the model.
+A valid prediction returns HTTP 200 and the v1 response.
+
+| HTTP status | Error code | Meaning |
+| --- | --- | --- |
+| 400 | INVALID_JSON | The body could not be parsed as JSON. |
+| 413 | PAYLOAD_TOO_LARGE | The request exceeds 16 KiB. |
+| 415 | UNSUPPORTED_MEDIA_TYPE | Send Content-Type application/json. |
+| 422 | INVALID_INPUT | Request fields or values violate the sensor contract. |
+| 503 | MODEL_NOT_READY | The model could not be loaded at startup. |
+| 503 | INFERENCE_FAILED | This request could not be scored. Later requests can still be evaluated. |
+| 404 | NOT_FOUND | The requested endpoint does not exist. |
+| 405 | METHOD_NOT_ALLOWED | The endpoint does not accept that method. |
+
+Errors use the object structure `{"error":{"code":"INVALID_INPUT","message":"..."}}`.
+See the [API integration guide](api-integration.md) for launch commands and examples.
 
 Node-RED should use an explicit HTTP timeout (initial local target: 5 seconds), catch MQTT/API failures and display unavailable/stale status. It must never convert errors to low risk or retain an old prediction as current. MQTT starter uses QoS 1, non-retained messages and clean sessions. Account for duplicate delivery before adding production side effects; reconnect/retry and broker security remain Luca's integration work. No retained stale readings or public credentials.
 
@@ -62,13 +75,9 @@ The allowlist in `ml/eda.py` and existing `iot.simulator.map_row` are checked to
 ## Phase 3 FastAPI runtime (20 November 2026)
 
 Use `python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000` for real
-predictions. The preceding scaffold behavior describes only the preserved legacy
-`ml.predict_api` entry point. Both use the same eight input/five output fields.
+predictions. The legacy `ml.predict_api` scaffold remains available for the original contract tests.
 FastAPI uses strict Pydantic validation plus the checked-in contract validator.
-The schemas are unchanged. `/health` reports actual model readiness; HTTP 200 on
-health alone is liveness, not readiness. Valid predictions return 200 when ready,
-503 otherwise. Error codes 400/413/415/422/503 and their documented meanings are
-preserved. `/docs` exposes OpenAPI. The authoritative installation, score bands,
+`/docs` exposes the request, response and error schemas through OpenAPI. The authoritative installation, score bands,
 Node-RED addressing and runtime examples are in `api-integration.md`.
 The decision threshold is taken from the artifact; the medium boundary is half of
 that threshold as a presentation convention, not a test-optimized rule. Luca's
