@@ -1,0 +1,32 @@
+name: ML and API checks
+
+on:
+  push:
+    branches: [feature/ml]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            ml/requirements.lock.txt
+            ml/requirements-api.lock.txt
+      - name: Install locked dependencies
+        run: |
+          python -m pip install -r ml/requirements.lock.txt -r ml/requirements-api.lock.txt
+          python -m pip check
+      - name: Run ML and API tests without dataset artifacts
+        run: python -m pytest -q
