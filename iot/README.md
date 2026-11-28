@@ -34,3 +34,7 @@ Compose reads `iot/.env` automatically and fails with a clear message if the tok
 - Prediction API is only reachable on loopback: `python -m ml.predict_api --port 8000`. Node-RED reads it via `PREDICTION_API_URL`.
 - Remote use requires TLS and a password file (`mosquitto_passwd`), with credentials from the environment, never committed.
 - Runtime data lives in named Docker volumes (`mosquitto-data`, `node-red-data`, `tb-data`, `tb-logs`), not in Git.
+
+## Tests
+
+- Flow logic (success, unavailable, invalid responses, recovery): `node iot/node-red/test/map-prediction.test.js`. The test loads the function from `flow.json`, so it checks the deployed code. No extra dependencies; Node 14+ is enough.
