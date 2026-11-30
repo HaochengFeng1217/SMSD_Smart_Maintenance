@@ -1,6 +1,6 @@
 # Local IoT stack for development: MQTT broker, Node-RED and ThingsBoard.
 # All published ports are bound to loopback. Runtime data lives in named volumes, not in Git.
-# Start: docker compose -f iot/docker-compose.yml up -d
+# See iot/README.md for first-time setup and device token configuration.
 services:
   mosquitto:
     image: eclipse-mosquitto:2
@@ -13,7 +13,7 @@ services:
     restart: unless-stopped
 
   # Host networking lets Node-RED reach the loopback-bound Mosquitto, prediction API and ThingsBoard.
-  # Linux only; Docker Desktop on macOS does not support host networking.
+  # Use Docker Engine on Linux or enable host networking on supported Docker Desktop versions.
   node-red:
     image: nodered/node-red:latest-minimal
     container_name: smd-node-red
@@ -23,7 +23,8 @@ services:
       MQTT_PORT: ${MQTT_PORT:?set MQTT_PORT in iot/.env}
       PREDICTION_API_URL: ${PREDICTION_API_URL:?set PREDICTION_API_URL in iot/.env}
       THINGSBOARD_URL: ${THINGSBOARD_URL:?set THINGSBOARD_URL in iot/.env}
-      THINGSBOARD_ACCESS_TOKEN: ${THINGSBOARD_ACCESS_TOKEN:?set THINGSBOARD_ACCESS_TOKEN in iot/.env}
+      # ThingsBoard must start before its device token exists. The flow checks the token before forwarding.
+      THINGSBOARD_ACCESS_TOKEN: ${THINGSBOARD_ACCESS_TOKEN:-}
     volumes:
       - node-red-data:/data
       - ./node-red/settings.js:/data/settings.js:ro

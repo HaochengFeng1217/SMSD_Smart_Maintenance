@@ -1,40 +1,94 @@
 # IoT and dashboard — Luca
 
-`simulator.py` provides record mapping, validation, dry-run output and optional local MQTT publishing. Device/time metadata is carried in the payload and excluded from model features. The simulator stamps each emission with UTC replay time. The external IoT flow is not deployed or validated.
+The simulator replays independent AI4I records over MQTT. Node-RED forwards the
+eight-field payload to FastAPI and publishes sensor readings and prediction state
+to ThingsBoard. See the [sensor contract](../docs/data-contract.md) and
+[API integration guide](../docs/api-integration.md).
 
-1. Run `python -m iot.simulator --example`; inspect the agreed eight-field payload.
-2. Replay a locally acquired AI4I CSV using `--csv data/raw/ai4i2020.csv`. Only sensor fields are sent; source labels/IDs are dropped. Default mode prints JSON.
-3. Install `iot/requirements.txt`, configure a local MQTT broker and use `--publish`. Environment: MQTT_HOST, MQTT_PORT, MQTT_TOPIC (or --broker-host, --broker-port, --topic, --device-id), optional MQTT_USERNAME/PASSWORD. Use a dedicated local broker; no public broker or credentials are included.
-4. Node-RED (`node-red/flow.json`): MQTT input → validate → HTTP POST /predict → handle status/errors → map telemetry → ThingsBoard. Expect 503 `MODEL_NOT_READY` until the model is integrated; the flow then shows `prediction_status: unavailable`. Verified locally for: success (stub API), API unreachable, 503. For independent UI work, use a clearly labelled manual MOCK fixture from `docs/contracts/examples/`.
-5. Export a sanitized flow into `node-red/` and a sanitized dashboard into `thingsboard/`. Include exact import/setup instructions, platform versions and required environment variables. Never export credentials, tokens or runtime state.
-6. Show temperatures, speed, torque_nm, risk and warning; handle stale inputs and unavailable predictions. Test disconnects, timeouts, duplicates and recovery with recorded observations.
+## Start the local stack
 
-Current simulator defaults: one-second replay interval, QoS 1, non-retained messages; `--limit` controls record count. This is independent record replay, not measured machine dynamics. TLS, robust reconnect/retry, dashboards and end-to-end tests remain work packages. MQTT delivery success does not demonstrate ML accuracy.
+Run the commands below from the repository root. This configuration uses host
+networking for Node-RED. Docker Engine on Linux supports it by default. Docker
+Desktop 4.34 and later requires enabling it in Settings. See
+[Docker host networking](https://docs.docker.com/engine/network/drivers/host/).
+The service addresses below assume all components run on the same host. If the
+API runs elsewhere, set `PREDICTION_API_URL` in `iot/.env` to an address that
+Node-RED can reach, using the guidance in the API integration guide.
 
-## Local stack
+| Service | Local address |
+| --- | --- |
+| Mosquitto 2 | `127.0.0.1:1883` |
+| Node-RED | `http://127.0.0.1:1880` |
+| ThingsBoard 4.0.1 | `http://127.0.0.1:8080` |
+| Prediction API | `http://127.0.0.1:8000` |
 
-Setup (Linux only, Node-RED uses host networking):
+1. If `iot/.env` does not exist, copy the example. Start ThingsBoard and the
+   broker first, with the device token empty.
+
+   ```sh
+   test -e iot/.env || cp iot/.env.example iot/.env
+   docker compose --env-file iot/.env -f iot/docker-compose.yml up -d thingsboard mosquitto
+   ```
+
+2. Wait for ThingsBoard to finish initializing. In ThingsBoard, create or select
+   the device `machine-001`, then copy its device access token to
+   `THINGSBOARD_ACCESS_TOKEN` in the local `iot/.env`. Git ignores this file.
+
+3. Follow the [ML setup](../ml/README.md) to install the API dependencies and
+   generate or locate the model. Start the trained API in a separate terminal.
+
+   ```sh
+   python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
+   ```
+
+   Fetch `http://127.0.0.1:8000/health` and confirm `model_ready: true`.
+   Node-RED reads `PREDICTION_API_URL` as a base URL and appends `/predict`.
+
+4. Start Node-RED after saving the token. Import [flow.json](node-red/flow.json)
+   through the Node-RED editor and deploy it. If the flow is already present,
+   use the existing flow. Run the same Compose command after changing the token
+   or service URLs so Compose recreates Node-RED with the new environment.
+
+   ```sh
+   docker compose --env-file iot/.env -f iot/docker-compose.yml up -d node-red
+   ```
+
+5. Import [smart_maintenance.json](thingsboard/smart_maintenance.json) in
+   **Dashboards**. Open the imported dashboard in edit mode, choose
+   **Entity aliases**, and edit the `Machine` alias. Select **Single entity**,
+   then **Device → machine-001** on this ThingsBoard instance. Save the alias and
+   dashboard. The exported alias references the original device ID, so repeat
+   this binding on each fresh instance. See
+   [ThingsBoard entity aliases](https://thingsboard.io/docs/user-guide/aliases/).
+
+## Run the demo
+
+From the same host, install `iot/requirements.txt` in the project environment and
+publish one contract fixture. Check **Latest telemetry** for `machine-001`, then
+check the dashboard. The fixture is a hand-written input that receives a real
+model prediction.
 
 ```sh
-cp iot/.env.example iot/.env   # then paste THINGSBOARD_ACCESS_TOKEN (git-ignored)
-docker compose -f iot/docker-compose.yml up -d
+uv pip install -r iot/requirements.txt
+python -m iot.simulator --example --broker-host 127.0.0.1 --publish --limit 1
 ```
 
-Compose reads `iot/.env` automatically and fails with a clear message if the token is missing. For the simulator (shell, not Compose), load the same file first: `set -a; . iot/.env; set +a`.
+For real AI4I records, replace `--example` with
+`--csv data/raw/ai4i2020.csv` and adjust `--limit`. The simulator sends UTC
+emission timestamps and omits source labels and identifiers. If the API request
+fails, the flow sends `prediction_status: unavailable` and a reason. Verify that
+the next valid record updates the dashboard after the API recovers.
 
-| Service | Address | Notes |
-|---|---|---|
-| Mosquitto 2 | `127.0.0.1:1883` | Anonymous, loopback only, development use only. Config: [mqtt/mosquitto.conf](./mqtt/mosquitto.conf) |
-| Node-RED | `127.0.0.1:1880` | Editor, loopback only. Settings: [node-red/settings.js](./node-red/settings.js) |
-| ThingsBoard 4.0.1 | `127.0.0.1:8080` | Container port 9090. First start takes 1–2 minutes. Login `tenant@thingsboard.org`; change the password before any non-local use |
+The stack binds to loopback for the local demo. Local service data stays in
+named Docker volumes. Keep private device tokens and runtime exports out of Git.
 
-- Device `machine-001` (type `default`) is created in ThingsBoard. Its access token is copied from the UI (*Device → Copy access token*) and put into `iot/.env` as `THINGSBOARD_ACCESS_TOKEN`. Never commit it.
-- Import the flow in Node-RED: copy `node-red/flow.json` into the Node-RED data volume as `flows.json`, then restart the container. The broker and URLs use the environment variables from `docker-compose.yml`.
-- Test: `python -m iot.simulator --example --publish --limit 1` (use the project venv with `paho-mqtt`). The result appears in ThingsBoard as latest telemetry.
-- Prediction API is only reachable on loopback: `python -m ml.predict_api --port 8000`. Node-RED reads it via `PREDICTION_API_URL`.
-- Remote use requires TLS and a password file (`mosquitto_passwd`), with credentials from the environment, never committed.
-- Runtime data lives in named Docker volumes (`mosquitto-data`, `node-red-data`, `tb-data`, `tb-logs`), not in Git.
+## Test the flow mapping
 
-## Tests
+```sh
+node iot/node-red/test/map-prediction.test.js
+```
 
-- Flow logic (success, unavailable, invalid responses, recovery): `node iot/node-red/test/map-prediction.test.js`. The test loads the function from `flow.json`, so it checks the deployed code. No extra dependencies; Node 14+ is enough.
+The test runs the mapping function directly from the exported flow JSON. It
+covers normal predictions, invalid responses, API errors and recovery. The
+integration rehearsal should confirm the same behavior through the running
+broker, Node-RED and dashboard.
