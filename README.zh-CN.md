@@ -6,9 +6,13 @@
 <a href="README.zh-CN.md"><kbd><strong>中文</strong></kbd></a>
 </p>
 
-这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。ML 服务识别 AI4I 2020 合成制造数据中的单条记录是否发生故障。后续将通过 IoT 集成在 ThingsBoard 展示测量值和模型输出。
+这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。演示回放 AI4I 2020 的传感器记录，并在 ThingsBoard 展示模型结果。
 
-`feature/ml` 已提供训练管线、FastAPI 服务和独立 HTTP 演示。MQTT、Node-RED 和 ThingsBoard 有待联调。[验证记录](docs/phase3-validation.md) · [API 集成指南](docs/api-integration.md)
+**联调状态。** 2026 年 12 月 1 日在本地 Mac 上跑通全链路。ThingsBoard 收到了低风险和高风险预测，无效输入记为不可用，下一条有效记录恢复预测。最终高风险结果已在仪表盘上确认。见[联调验证记录](docs/integration-validation.md)。
+
+## 运行完整联调演示
+
+按下方命令克隆联调分支，准备本地模型并启动 API。再按 [IoT 启动指南](iot/README.md)启动 Docker 服务、配置本机设备、导入流程和仪表盘并回放样本。也可以单独[运行 ML 演示](#运行-ml-演示)。
 
 ## 模型结果
 
@@ -25,7 +29,7 @@ AI4I 2020 是合成数据，标签表示当前记录是否发生故障，模型�
 演示使用 Python 3.11.11 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。首次克隆时执行以下命令。
 
 ```sh
-git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+git clone --branch integration/ml-iot https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
 cd SMSD_Smart_Maintenance
 uv python install 3.11.11
 uv venv --python 3.11.11 .venv
@@ -55,7 +59,7 @@ python -m ml.demo_client --limit 4
 | 流程 | 数据路径 | 负责人 |
 | --- | --- | --- |
 | 独立 ML 演示 | AI4I 2020 CSV → HTTP 演示客户端 → FastAPI → 模型分数与故障标记 | Haocheng |
-| 计划中的 IoT 集成 | CSV 回放 → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca（IoT）、Haocheng（API） |
+| 本机联调演示 | CSV 回放 → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca（IoT）、Haocheng（API） |
 | 项目交付 | 集成测试、文档和演示 | 双方 |
 
 两个部分通过 [v1 JSON 契约](docs/data-contract.md)对接。[API 集成指南](docs/api-integration.md)说明请求与响应、单位、就绪状态、错误和 Node-RED 地址配置。
@@ -63,7 +67,7 @@ python -m ml.demo_client --limit 4
 | 目录 | 内容 |
 | --- | --- |
 | [`ml/`](ml/README.md) | 数据分析、预处理和训练 Notebook、模型导出、FastAPI 与演示客户端 |
-| [`iot/`](iot/README.md) | CSV 回放基础代码与 IoT 指南 |
+| [`iot/`](iot/README.md) | Docker 配置、MQTT 回放、Node-RED 流程和 ThingsBoard 仪表盘 |
 | [`tests/`](tests/) | 数据集、模型、模拟器、契约和 API 测试 |
 | [`data/`](data/README.md) | 数据存放路径与来源说明 |
 | [`docs/`](docs/) | [项目计划](docs/project-plan.md)、[需求清单](docs/requirements.md)和 [Luca 交接文档](docs/luca-handoff.md) |

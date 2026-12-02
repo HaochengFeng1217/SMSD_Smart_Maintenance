@@ -6,9 +6,13 @@
 <a href="README.zh-CN.md"><kbd>中文</kbd></a>
 </p>
 
-Ein Hochschulprojekt von **Haocheng Feng** und **Luca Siewecke** im Modul *Smart Services und -Devices* an der Hochschule Bielefeld. Der ML-Dienst erkennt Ausfälle in einzelnen synthetischen Fertigungsdatensätzen aus AI4I 2020. Die geplante IoT-Anbindung soll Messwerte und Modellausgaben in ThingsBoard anzeigen.
+Ein Hochschulprojekt von **Haocheng Feng** und **Luca Siewecke** im Modul *Smart Services und -Devices* an der Hochschule Bielefeld. Die Demo spielt Sensordaten aus AI4I 2020 ab und zeigt die Modellergebnisse in ThingsBoard.
 
-Die Trainingspipeline, der FastAPI-Dienst und die eigenständige HTTP-Demo sind auf `feature/ml` verfügbar. Die gemeinsame Anbindung über MQTT, Node-RED und ThingsBoard steht noch aus. Siehe [Prüfnachweise](docs/phase3-validation.md) und [API-Integrationsleitfaden](docs/api-integration.md).
+**Stand der Integration.** Am 1. Dezember 2026 wurde die gesamte Kette lokal auf einem Mac geprüft. ThingsBoard erhielt Vorhersagen für niedriges und hohes Risiko. Das letzte hohe Risiko war im Dashboard sichtbar. Eine ungültige Eingabe führte zum Status `unavailable`. Der nächste gültige Datensatz stellte die Vorhersage wieder her. Siehe [Integrationsnachweis](docs/integration-validation.md).
+
+## Integrierte Demo starten
+
+Den unten genannten Branch klonen und das Modell sowie die API nach der ML-Anleitung vorbereiten. Anschließend der [IoT-Anleitung](iot/README.md) folgen, um die Docker-Dienste zu starten, das lokale Gerät einzurichten, den Flow und das Dashboard zu importieren und einen Datensatz abzuspielen. Die [eigenständige ML-Demo](#ml-demo-starten) kann separat ausgeführt werden.
 
 ## Modellergebnisse
 
@@ -25,7 +29,7 @@ AI4I 2020 besteht aus synthetischen Daten. Die Zielvariable beschreibt einen Aus
 Die Demo verwendet Python 3.11.11 und [uv](https://docs.astral.sh/uv/getting-started/installation/). Für eine neue lokale Kopie:
 
 ```sh
-git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+git clone --branch integration/ml-iot https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
 cd SMSD_Smart_Maintenance
 uv python install 3.11.11
 uv venv --python 3.11.11 .venv
@@ -55,7 +59,7 @@ Die Statusantwort sollte `model_ready: true` enthalten. Der Client sendet vier D
 | Ablauf | Datenpfad | Zuständig |
 | --- | --- | --- |
 | Eigenständige ML-Demo | AI4I-2020-CSV → HTTP-Democlient → FastAPI → Modellscore und Ausfallindikator | Haocheng |
-| Geplante IoT-Anbindung | CSV-Replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
+| Integrierte lokale Demo | CSV-Replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
 | Projektabschluss | Integrationstests, Dokumentation und Präsentation | Beide |
 
 Der [JSON-Vertrag v1](docs/data-contract.md) definiert die Schnittstelle. Der [API-Integrationsleitfaden](docs/api-integration.md) beschreibt Anfrage und Antwort, Maßeinheiten, Verfügbarkeit, Fehler und die Adressierung in Node-RED.
@@ -63,7 +67,7 @@ Der [JSON-Vertrag v1](docs/data-contract.md) definiert die Schnittstelle. Der [A
 | Pfad | Inhalt |
 | --- | --- |
 | [`ml/`](ml/README.md) | Notebooks für Datenanalyse, Aufbereitung und Training, Modellexport, FastAPI und Democlient |
-| [`iot/`](iot/README.md) | Grundgerüst für die CSV-Wiedergabe und IoT-Anleitungen |
+| [`iot/`](iot/README.md) | Docker-Konfiguration, MQTT-Replay, Node-RED-Flow und ThingsBoard-Dashboard |
 | [`tests/`](tests/) | Tests für Datensatz, Modell, Simulator, Datenvertrag und API |
 | [`data/`](data/README.md) | Ablage und Herkunft der Daten |
 | [`docs/`](docs/) | [Projektplan](docs/project-plan.md), [Anforderungen](docs/requirements.md) und [Übergabe an Luca](docs/luca-handoff.md) |

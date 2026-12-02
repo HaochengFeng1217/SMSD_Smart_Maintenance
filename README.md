@@ -6,9 +6,13 @@
 <a href="README.zh-CN.md"><kbd>中文</kbd></a>
 </p>
 
-A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The ML service flags failure in individual synthetic manufacturing records from AI4I 2020. The planned IoT integration will display the readings and model output in ThingsBoard.
+A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The demo replays AI4I 2020 sensor records and displays model results in ThingsBoard.
 
-The training pipeline, FastAPI service and independent HTTP demo are available on `feature/ml`. Joint MQTT, Node-RED and ThingsBoard integration is pending. See the [verification record](docs/phase3-validation.md) and [API integration guide](docs/api-integration.md).
+**Integration status.** The full path was verified on a local Mac on 1 December 2026. ThingsBoard received low and high risk predictions, then an unavailable status for invalid input and a new prediction after recovery. The final high risk result was visible on the dashboard. See the [integration test record](docs/integration-validation.md).
+
+## Run the integrated demo
+
+Clone the branch below and prepare the local model and API using the ML setup. Then follow the [IoT setup guide](iot/README.md) to start Docker services, configure the local device, import the flow and dashboard, and replay a sample. The [ML-only demo](#run-the-ml-demo) can also be run independently.
 
 ## Model results
 
@@ -25,7 +29,7 @@ AI4I 2020 is synthetic, and the label indicates failure in the current record. S
 The demo uses Python 3.11.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/). From a fresh checkout:
 
 ```sh
-git clone --branch feature/ml https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
+git clone --branch integration/ml-iot https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
 cd SMSD_Smart_Maintenance
 uv python install 3.11.11
 uv venv --python 3.11.11 .venv
@@ -55,7 +59,7 @@ Check for `model_ready: true`. The client sends four dataset records and verifie
 | Workflow | Path | Owner |
 | --- | --- | --- |
 | Independent ML demo | AI4I 2020 CSV → HTTP demo client → FastAPI → model score and failure flag | Haocheng |
-| Planned IoT integration | CSV replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
+| Integrated local demo | CSV replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
 | Project delivery | Integration testing, documentation and presentation | Both |
 
 The [v1 JSON contract](docs/data-contract.md) is the interface between the two parts. The [API integration guide](docs/api-integration.md) covers the request and response, units, readiness, errors and Node-RED addressing.
@@ -63,7 +67,7 @@ The [v1 JSON contract](docs/data-contract.md) is the interface between the two p
 | Path | Contents |
 | --- | --- |
 | [`ml/`](ml/README.md) | EDA, preprocessing and training notebooks, model export, FastAPI and demo client |
-| [`iot/`](iot/README.md) | CSV replay starter and IoT component guides |
+| [`iot/`](iot/README.md) | Docker setup, MQTT replay, Node-RED flow and ThingsBoard dashboard |
 | [`tests/`](tests/) | Dataset, model, simulator, contract and API tests |
 | [`data/`](data/README.md) | Data placement and provenance |
 | [`docs/`](docs/) | [Project plan](docs/project-plan.md), [requirements](docs/requirements.md), and [Luca handoff](docs/luca-handoff.md) |
