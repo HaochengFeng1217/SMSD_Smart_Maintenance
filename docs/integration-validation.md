@@ -25,7 +25,26 @@ These are integration checks using independent synthetic dataset records. The
 scores are uncalibrated. See the [ML experiment report](ml-phase2-results.md)
 for held-out model performance.
 
-Before the presentation, reproduce the setup on the demo machine and verify
-API shutdown and restart, broker disconnect and recovery, request timeouts,
-duplicate messages, and dashboard behavior when telemetry stops arriving.
-Record actual outcomes in the [acceptance checklist](requirements.md).
+## Restart and recovery test on 2 December 2026
+
+The Mac's Docker Desktop and services were stopped before the test. Starting the
+saved Compose project restored the Node-RED flow and ThingsBoard device from
+their existing volumes. This test reused the local installation and model files
+at the code state of `76b17bc`.
+
+| Step | Observed in ThingsBoard |
+| --- | --- |
+| Start the API and send CSV position 0 | `ok`, `low`, score 0 |
+| Send CSV position 50 | `ok`, `high`, score 0.95736 |
+| Stop the API process and replay position 50 | `unavailable`, reason `ECONNREFUSED` |
+| Restart the API, confirm readiness and replay position 50 | New `ok`, `high`, score 0.95736 |
+| Pause publishing for 25 seconds | Latest telemetry still contains the previous `ok` and `high` with the same risk timestamp. The dashboard cards display the last update time. |
+
+When no MQTT messages arrive, the deployed flow does not generate an explicit
+stale status. The dashboard still displays the last result alongside its update
+time. Select a freshness window and verify an explicit stale indication before
+treating the last result as current in the demo.
+
+Remaining acceptance checks include starting from a clean setup on the demo
+machine, broker disconnect and recovery, request timeouts and duplicate messages.
+See the [acceptance checklist](requirements.md).

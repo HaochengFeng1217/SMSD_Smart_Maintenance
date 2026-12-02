@@ -10,7 +10,8 @@ Checked items have implementation or test evidence. The [local integration test]
 - [x] Serve the evaluated model through FastAPI with health checks, unit and schema validation, model version and score semantics. Verify local HTTP success and error cases. See [local API verification](phase3-validation.md).
 - [x] Replay AI4I sensor records through MQTT → Node-RED → API → ThingsBoard. Label the data as record replay and exclude source labels from messages. See the [local integration test](integration-validation.md).
 - [ ] Dashboard shows temperatures, speed, torque_nm, risk/warning and unavailable/stale state. Do not claim a live industrial deployment.
-- [ ] Test malformed payloads, broker disconnects, duplicates, HTTP timeouts, API unavailability, dashboard updates and recovery. Record actual latency/delivery observations separately from ML KPIs.
+- [x] Verify that the API stopping produces an unavailable prediction for new input and that restarting it restores predictions. See the [restart and recovery test](integration-validation.md#restart-and-recovery-test-on-2-december-2026).
+- [ ] Verify malformed payloads, broker disconnect and recovery, duplicates, HTTP timeouts and an explicit dashboard stale indication. Keep any latency or delivery measurements separate from ML KPIs.
 - [ ] Export sanitized flow/dashboard files; document package/platform versions and local setup. No raw data, access tokens, passwords or runtime credential exports in Git.
 - [x] Reproduce the ML environment and measured results with the shipped locks. See [reproduction steps](reproducibility.md) and [experiment limitations](ml-phase2-results.md).
 - [ ] Reproduce the joint IoT demo from a clean environment and record AI assistance for the course deliverables.
