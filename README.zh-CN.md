@@ -8,7 +8,13 @@
 
 Smart Maintenance 是由 **Haocheng Feng** 和 **Luca Siewecke** 共同完成的两人学生项目。项目目标是根据 AI4I 2020 数据记录识别机器故障风险，并通过物联网服务展示结果。
 
-**当前状态：仅完成仓库初始化和开发脚手架。** 本仓库尚未完成数据分析、模型训练、预测效果评估、MQTT 部署验证或仪表盘开发。示例数值仅用于说明接口，不代表机器学习结果。
+**项目进展（2026 年 12 月 2 日）。** 可运行原型位于 [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot)。已在本地 Mac 上验证 AI4I 2020 样本经过 Mosquitto、Node-RED 和 FastAPI，最终显示在 ThingsBoard。停止 API 后，下一条数据被标记为不可用。重启 API 后，新数据恢复预测。
+
+- [运行完整联调演示](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/iot/README.md)
+- [查看联调与故障恢复记录](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md)
+- [查看模型评估及适用范围](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md)
+
+停发数据后，仪表盘仍会显示上一次风险值和更新时间。明确的数据过期提示及演示电脑上的复跑仍待完成。
 
 ## 系统架构
 
@@ -32,7 +38,7 @@ Smart Maintenance 是由 **Haocheng Feng** 和 **Luca Siewecke** 共同完成的
 - `data/`：数据来源记录说明，以及已由 Git 忽略的本地原始数据和处理后数据目录。
 - `tests/`：使用 Python 标准库编写的契约、模拟器和 API 脚手架检查。
 
-## 快速开始（无需数据、MQTT Broker 或模型）
+## 在 `main` 上运行基础检查
 
 在仓库根目录执行以下命令，使用 Python 3.9 或更新版本（团队计划统一使用 3.11）：
 
@@ -59,6 +65,6 @@ curl -i -H 'Content-Type: application/json' \
 
 ## 协作方式
 
-使用 `haocheng/ml-baseline` 和 `luca/iot-replay` 等分支，并在合并前共同评审改动。任何接口契约变更都应先达成一致，再分别修改两侧实现。不要提交原始数据、凭据、本地环境文件或训练产物。`.env.example` 仅用于说明配置项名称；真实值应通过本地环境加载。目前没有自动加载 `.env` 的功能。
+使用 `feature/ml`, `feature/iot`, `integration/ml-iot` 等分支，并在合并前共同评审改动。任何接口契约变更都应先达成一致，再分别修改两侧实现。不要提交原始数据、凭据、本地环境文件或训练产物。`.env.example` 仅用于说明配置项名称；真实值应通过本地环境加载。目前没有自动加载 `.env` 的功能。
 
 建议先阅读[项目计划](docs/project-plan.md)、[需求清单](docs/requirements.md)、[JSON 契约](docs/data-contract.md)，以及 [ML](ml/README.md) / [IoT](iot/README.md) 任务指南。上述详细文档目前为英文。

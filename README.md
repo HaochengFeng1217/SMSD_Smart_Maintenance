@@ -8,7 +8,13 @@
 
 Smart Maintenance: a two-person student project by **Haocheng Feng** and **Luca Siewecke**. The goal is to identify machine failure risk from AI4I 2020 records and display it through an IoT service.
 
-**Status: repository initialization and starter scaffolding only.** No dataset has been analyzed, model trained, prediction quality measured, MQTT deployment validated, or dashboard completed in this repository. Example numbers are illustrative, not ML results.
+**Project status (2 December 2026).** The working prototype is on [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot). On a local Mac, AI4I 2020 replay went through Mosquitto and Node-RED to FastAPI and ThingsBoard. When the API stopped, the next reading was marked unavailable. Restarting the API restored predictions for new readings.
+
+- [Start the integrated demo](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/iot/README.md)
+- [Read the integration and recovery results](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md)
+- [Read the model evaluation and its limitations](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md)
+
+The dashboard still shows the last risk value with its update time when telemetry stops. An explicit stale indicator and a rerun on the presentation machine are pending.
 
 ## Architecture
 
@@ -32,7 +38,7 @@ Replay represents independent dataset records; it is not a real machine time ser
 - `data/`: provenance instructions and ignored local raw/processed data directories.
 - `tests/`: contract, simulator and API starter checks using Python's standard library.
 
-## Quick start (no data, broker or model needed)
+## Run the starter checks on `main`
 
 From the repository root, using Python 3.9 or newer (3.11 is the intended team environment):
 
@@ -59,6 +65,6 @@ The optional MQTT publisher requires `python -m pip install -r iot/requirements.
 
 ## Working together
 
-Use branches such as `haocheng/ml-baseline` and `luca/iot-replay`; review changes together before merging. Agree contract changes before modifying either side. Never commit raw data, credentials, local environment files or trained artifacts. `.env.example` documents names only; load real values through the local environment. There is no automatic `.env` loader.
+Use `feature/ml` for ML, `feature/iot` for IoT and `integration/ml-iot` for joint testing; review changes together before merging. Agree contract changes before modifying either side. Never commit raw data, credentials, local environment files or trained artifacts. `.env.example` documents names only; load real values through the local environment. There is no automatic `.env` loader.
 
 Start with the [project plan](docs/project-plan.md), [requirements](docs/requirements.md), [JSON contract](docs/data-contract.md) and [ML](ml/README.md) / [IoT](iot/README.md) task guides.
