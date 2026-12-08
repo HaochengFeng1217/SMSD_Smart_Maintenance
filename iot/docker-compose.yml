@@ -3,7 +3,7 @@
 # See iot/README.md for first-time setup and device token configuration.
 services:
   mosquitto:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4 # tested 2.1.4
     container_name: smd-mosquitto
     ports:
       - "127.0.0.1:1883:1883"
@@ -15,7 +15,7 @@ services:
   # Host networking lets Node-RED reach the loopback-bound Mosquitto, prediction API and ThingsBoard.
   # Use Docker Engine on Linux or enable host networking on supported Docker Desktop versions.
   node-red:
-    image: nodered/node-red:latest-minimal
+    image: nodered/node-red:latest-minimal@sha256:a708670129c72ea50d48a6f31bee2f7f8fc61bd0502807e68e861db878e3d111 # tested 5.0.10
     container_name: smd-node-red
     network_mode: host
     environment:
@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
 
   thingsboard:
-    image: thingsboard/tb-postgres:4.0.1
+    image: thingsboard/tb-postgres:4.0.1@sha256:a179f818fd7e5ab151857fc36479b44414c6957cbd22c8a45ac48dcbfab9cb60
     container_name: smd-thingsboard
     ports:
       - "127.0.0.1:8080:9090"

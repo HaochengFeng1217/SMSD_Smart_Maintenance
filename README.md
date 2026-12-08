@@ -8,11 +8,11 @@
 
 A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The demo replays AI4I 2020 sensor records and displays model results in ThingsBoard.
 
-**Integration status.** The full path was verified on a local Mac on 1 December 2026. ThingsBoard received low and high risk predictions, then an unavailable status for invalid input and a new prediction after recovery. The final high risk result was visible on the dashboard. See the [integration test record](docs/integration-validation.md).
+**Integration status.** Local integration tests confirmed low and high risk predictions, unavailable status for invalid input or API errors, and successful recovery. After 15 seconds without new telemetry, the Node-RED watchdog publishes a stale status once per idle period. Sensor charts show independent replay points from the last five minutes. The dashboard warning card displays the model or service warning. See the [integration test record](docs/integration-validation.md).
 
 ## Run the integrated demo
 
-Clone the branch below and prepare the local model and API using the ML setup. Then follow the [IoT setup guide](iot/README.md) to start Docker services, configure the local device, import the flow and dashboard, and replay a sample. The [ML-only demo](#run-the-ml-demo) can also be run independently.
+Use the [presentation runbook](docs/demo-runbook.md) for setup, saved flow/dashboard imports, selected low/high CSV samples, invalid input, the freshness transition and recovery. The [IoT setup guide](iot/README.md) documents the digest-pinned services. The [ML-only demo](#run-the-ml-demo) can also be run independently.
 
 ## Model results
 

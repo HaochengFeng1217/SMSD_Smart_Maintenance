@@ -45,7 +45,7 @@ A valid prediction returns HTTP 200 and the v1 response.
 Errors use the object structure `{"error":{"code":"INVALID_INPUT","message":"..."}}`.
 See the [API integration guide](api-integration.md) for launch commands and examples.
 
-Node-RED should use an explicit HTTP timeout (initial local target: 5 seconds), catch MQTT/API failures and display unavailable/stale status. It must never convert errors to low risk or retain an old prediction as current. MQTT starter uses QoS 1, non-retained messages and clean sessions. Account for duplicate delivery before adding production side effects; reconnect/retry and broker security remain Luca's integration work. No retained stale readings or public credentials.
+The integrated Node-RED flow uses a 5-second HTTP timeout and publishes `unavailable` for API failures. After at least 15 seconds without a new accepted sample, it publishes `stale` once per idle period. These are IoT display states, not additional values in the v1 prediction response. Status updates use a processing timestamp; measurements retain their emission timestamps. HTTP 422 responses do not produce sensor measurements. MQTT uses QoS 1, non-retained messages and clean sessions. The local single-device flow ignores an exact repeat of the latest sample and older source timestamps; this is not general exactly-once delivery or durable deduplication. If Node-RED or ThingsBoard is unavailable, the watchdog cannot guarantee a dashboard update. See [integration tests](integration-validation.md). Do not treat a previous numeric score as current in the `unavailable` or `stale` state. No public credentials.
 
 ## Step 1 implementation baseline (19 November 2026)
 

@@ -46,4 +46,4 @@ The earlier discussion states a 14 December demonstration, expected 13 January s
 
 The [local Phase 3 verification](phase3-validation.md) covers Haocheng's
 FastAPI service, trusted model load, API tests and independent HTTP client.
-The joint setup still requires a separate integration test.
+The joint setup has since been exercised on the integration branch; see the [integration test evidence](integration-validation.md) and [presentation runbook](demo-runbook.md). The actual presentation computer and course deliverables still need joint confirmation.

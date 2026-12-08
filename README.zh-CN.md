@@ -8,11 +8,11 @@
 
 这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。演示回放 AI4I 2020 的传感器记录，并在 ThingsBoard 展示模型结果。
 
-**联调状态。** 2026 年 12 月 1 日在本地 Mac 上跑通全链路。ThingsBoard 收到了低风险和高风险预测，无效输入记为不可用，下一条有效记录恢复预测。最终高风险结果已在仪表盘上确认。见[联调验证记录](docs/integration-validation.md)。
+**联调状态。** 本机联调已确认低风险和高风险预测，以及无效输入或 API 故障时的不可用状态与恢复。连续 15 秒未收到新遥测数据后，Node-RED 会在本次中断期间发送一次 `stale` 状态。仪表盘图表展示最近五分钟内的独立回放数据点，提示卡显示模型或服务警告。见[联调验证记录](docs/integration-validation.md)。
 
 ## 运行完整联调演示
 
-按下方命令克隆联调分支，准备本地模型并启动 API。再按 [IoT 启动指南](iot/README.md)启动 Docker 服务、配置本机设备、导入流程和仪表盘并回放样本。也可以单独[运行 ML 演示](#运行-ml-演示)。
+参照[现场演示手册](docs/demo-runbook.md)完成环境准备、导入流程与仪表盘、回放低／高风险样本、无效输入演示、数据过期与恢复。[IoT 启动指南](iot/README.md)记录了使用固定摘要的容器镜像。也可以单独[运行 ML 演示](#运行-ml-演示)。
 
 ## 模型结果
 

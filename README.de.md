@@ -8,11 +8,11 @@
 
 Ein Hochschulprojekt von **Haocheng Feng** und **Luca Siewecke** im Modul *Smart Services und -Devices* an der Hochschule Bielefeld. Die Demo spielt Sensordaten aus AI4I 2020 ab und zeigt die Modellergebnisse in ThingsBoard.
 
-**Stand der Integration.** Am 1. Dezember 2026 wurde die gesamte Kette lokal auf einem Mac geprüft. ThingsBoard erhielt Vorhersagen für niedriges und hohes Risiko. Das letzte hohe Risiko war im Dashboard sichtbar. Eine ungültige Eingabe führte zum Status `unavailable`. Der nächste gültige Datensatz stellte die Vorhersage wieder her. Siehe [Integrationsnachweis](docs/integration-validation.md).
+**Stand der Integration.** Lokale Integrationstests bestätigten Vorhersagen für niedriges und hohes Risiko, den Status `unavailable` bei ungültigen Eingaben oder API-Fehlern und die Wiederherstellung. Bleiben 15 Sekunden lang neue Sensordaten aus, meldet Node-RED einmal pro Unterbrechung den Status `stale`. Die Sensordiagramme zeigen einzelne Replay-Datenpunkte der letzten fünf Minuten. Die Hinweiskarte im Dashboard zeigt Modell- oder Dienstmeldungen an. Siehe [Integrationsnachweis](docs/integration-validation.md).
 
 ## Integrierte Demo starten
 
-Den unten genannten Branch klonen und das Modell sowie die API nach der ML-Anleitung vorbereiten. Anschließend der [IoT-Anleitung](iot/README.md) folgen, um die Docker-Dienste zu starten, das lokale Gerät einzurichten, den Flow und das Dashboard zu importieren und einen Datensatz abzuspielen. Die [eigenständige ML-Demo](#ml-demo-starten) kann separat ausgeführt werden.
+Die [Demo-Anleitung](docs/demo-runbook.md) beschreibt Vorbereitung, Import von Flow und Dashboard, gezielte CSV-Beispiele für niedriges und hohes Risiko, ungültige Eingaben, den Aktualitätsstatus und die Wiederherstellung. Die [IoT-Anleitung](iot/README.md) dokumentiert die per Digest fixierten Container-Images. Die [eigenständige ML-Demo](#ml-demo-starten) kann separat ausgeführt werden.
 
 ## Modellergebnisse
 

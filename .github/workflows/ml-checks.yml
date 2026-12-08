@@ -1,10 +1,10 @@
-name: ML and API checks
+name: ML, API and flow checks
 
 on:
   push:
-    branches: [feature/ml]
+    branches: [main, feature/ml, integration/ml-iot]
   pull_request:
-    branches: [main]
+    branches: [main, integration/ml-iot]
 
 permissions:
   contents: read
@@ -30,3 +30,15 @@ jobs:
           python -m pip check
       - name: Run ML and API tests without dataset artifacts
         run: python -m pytest -q
+
+      - name: Run Node-RED prediction mapping tests
+        # The Ubuntu runner includes Node.js; this test needs no npm packages.
+        # Require it on integration even if the flow file is accidentally removed.
+        if: >-
+          ${{ github.ref_name == 'integration/ml-iot' ||
+              github.base_ref == 'integration/ml-iot' ||
+              github.head_ref == 'integration/ml-iot' ||
+              hashFiles('iot/node-red/flow.json') != '' }}
+        run: |
+          node --version
+          node iot/node-red/test/map-prediction.test.js
