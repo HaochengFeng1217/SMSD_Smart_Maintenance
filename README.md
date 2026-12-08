@@ -1,75 +1,155 @@
-# Smart Maintenance
-
-<p>
-<a href="README.md"><kbd><strong>English</strong></kbd></a>
-<a href="README.de.md"><kbd>Deutsch</kbd></a>
-<a href="README.zh-CN.md"><kbd>中文</kbd></a>
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" alt="Smart Maintenance | AI4I 2020 · Machine Learning · IoT" width="960" />
 </p>
 
-A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The demo replays AI4I 2020 sensor records and displays model results in ThingsBoard.
+<p align="center">
+  <a href="README.md"><kbd><strong>English</strong></kbd></a> &nbsp; <a href="README.de.md"><kbd>Deutsch</kbd></a> &nbsp; <a href="README.zh-CN.md"><kbd>中文</kbd></a>
+</p>
 
-**Integration status (9 December 2026).** Local tests, including a fresh-volume rehearsal, confirmed low and high risk predictions, unavailable status for invalid input or API errors, and successful recovery. After 15 seconds without new telemetry, the Node-RED watchdog publishes a stale status once per idle period. Sensor charts show independent replay points from the last five minutes. The dashboard warning card displays the model or service warning. See the [integration test record](docs/integration-validation.md).
+<p align="center">
+  <strong>Machine-failure classification meets a connected maintenance dashboard.</strong><br />
+  Haocheng Feng &amp; Luca Siewecke · Hochschule Bielefeld · Smart Services und -Devices
+</p>
 
-## Run the integrated demo
+<p align="center">
+  <a href="docs/demo-runbook.md"><strong>▶ Presentation runbook</strong></a> &nbsp;·&nbsp; <a href="docs/integration-validation.md">Acceptance tests</a> &nbsp;·&nbsp; <a href="docs/ml-phase2-results.md">Model report</a> &nbsp;·&nbsp; <a href="https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/actions/workflows/ml-checks.yml?query=branch%3Aintegration%2Fml-iot">GitHub Actions</a>
+</p>
 
-Use the [presentation runbook](docs/demo-runbook.md) for setup, saved flow/dashboard imports, selected low/high CSV samples, invalid input, the freshness transition and recovery. The [IoT setup guide](iot/README.md) documents the digest-pinned services. The [ML-only demo](#run-the-ml-demo) can also be run independently.
+<p align="center">
+  <kbd>Python 3.11.11</kbd> &nbsp; <kbd>scikit-learn</kbd> &nbsp; <kbd>FastAPI</kbd> &nbsp; <kbd>MQTT</kbd> &nbsp; <kbd>Node-RED</kbd> &nbsp; <kbd>ThingsBoard</kbd>
+</p>
 
-## Model results
+> [!IMPORTANT]
+> **Presentation prototype · 9 December 2026.** The integrated system passed local end-to-end and clean-volume tests. Rehearsal on the actual presentation computer remains pending.
 
-The selected Random Forest uses the six model inputs plus temperature difference and mechanical power. Model and threshold selection used the validation split. At the selected threshold of **0.23906**, the model achieved the following on the 2,000-row test split.
+## Overview
 
-| Precision | Recall | F1 | Average precision | Failures detected | Missed failures | False alarms |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 83.58% | 82.35% | 82.96% | 0.8821 | 56 of 68 | 12 | 11 |
+Smart Maintenance is a two-person university project. It replays synthetic AI4I 2020 machine observations, uses a trained classifier to flag current-record failures and forwards prediction status and sensor readings to an IoT dashboard.
 
-AI4I 2020 is synthetic, and the label indicates failure in the current record. Scores are uncalibrated. See the [experiment report](docs/ml-phase2-results.md) for the split, model comparison and limits on generalization.
+- **Machine learning:** executed EDA, leakage-safe preprocessing, feature engineering, Random Forest and Logistic Regression comparison, saved pipeline and FastAPI inference.
+- **IoT:** Python CSV replay, Mosquitto MQTT, Node-RED orchestration and ThingsBoard sensor/risk dashboard.
+- **Resilience:** validation errors, service outages, duplicate messages and stale telemetry are handled explicitly; a failed prediction is never reported as low risk.
 
-## Run the ML demo
+## System architecture
 
-The demo uses Python 3.11.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/). From a fresh checkout:
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="AI4I CSV replay → Mosquitto MQTT → Node-RED → FastAPI model → Node-RED → ThingsBoard" width="960" />
+</p>
+
+The shared v1 JSON contract defines six predictors plus device and emission-time metadata; units are Kelvin, rpm, Nm and min. Node-RED sends the payload to FastAPI, then maps the response to ThingsBoard telemetry. The ML-only demo bypasses the MQTT stack.
+
+[Sensor contract](docs/data-contract.md) · [API integration guide](docs/api-integration.md) · [IoT setup](iot/README.md)
+
+## Model performance
+
+**10,000 records · 339 failures (3.39%) · 60/20/20 stratified split (seed 42).** The selected unweighted Random Forest uses the six inputs plus temperature difference and mechanical power. The threshold **0.23906** was selected using validation data, never the held-out test set.
+
+<p align="center">
+  <img src="docs/assets/model-evaluation.svg" alt="Held-out 2000 records: F1 82.96%, precision 83.58%, recall 82.35%, average precision 0.8821; confusion matrix TN 1921, FP 11, FN 12, TP 56." width="960" />
+</p>
+
+**Held-out test set (n = 2,000):** Precision **83.58%** · Recall **82.35%** · F1 **82.96%** · AP **0.8821**. Of 68 actual failures, 56 were detected and 12 missed; there were 11 false alarms.
+
+**[Read the experiment, confusion matrix and limitations →](docs/ml-phase2-results.md)**
+
+**Notebooks:** [Exploratory data analysis](ml/notebooks/EDA.ipynb) · [Preprocessing](ml/notebooks/02_preprocessing.ipynb) · [Model training](ml/notebooks/03_model_training.ipynb)
+
+## Live demo scenarios
+
+The following cases were observed in the local final acceptance test. Example model scores are uncalibrated classifier outputs, not operational failure probabilities.
+
+| Scenario | Prediction status / risk | Observed behavior |
+| --- | --- | --- |
+| CSV position 0 | `ok` / `low` | Score 0; sensor update |
+| CSV position 50 | `ok` / `high` | Score 0.95736; model warning |
+| Negative torque | `unavailable` / `unavailable` | HTTP 422; invalid measurement not stored |
+| No accepted sample for ≥15 s | `stale` / `stale` | Status-only update; old measurement timestamps unchanged |
+| Fresh record after recovery | `ok` / `high` | New model prediction restored |
+
+## Run the project
+
+Clone the verified integration branch (not the starter scaffold):
 
 ```sh
 git clone --branch integration/ml-iot https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
 cd SMSD_Smart_Maintenance
+```
+
+Follow the step-by-step presentation runbook for Docker, ThingsBoard device binding, Node-RED flow import and dashboard import. The ML-only demo can also run without Docker.
+
+**[Presentation runbook →](docs/demo-runbook.md)**
+
+**1. Prepare Python** — Python 3.11.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```sh
 uv python install 3.11.11
 uv venv --python 3.11.11 .venv
 source .venv/bin/activate
 uv pip sync ml/requirements.lock.txt
-uv pip install -r ml/requirements-api.lock.txt
+uv pip install -r ml/requirements-api.lock.txt -r iot/requirements.txt
+uv pip check
 ```
 
-[Download the CSV](ml/README.md#2-get-the-dataset) to `data/raw/ai4i2020.csv`, then generate the local model and start the API.
+**2. Prepare the data and model** — [Download the original CSV](ml/README.md#2-get-the-dataset) as `data/raw/ai4i2020.csv`. Reuse the verified local model and matching metadata if present; otherwise train from the original CSV. Start FastAPI in Terminal A.
 
 ```sh
 python -m ml.src.train
 python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal at the repository root, activate the same environment and run the demo.
+**3. Verify inference** — in Terminal B at the repository root, activate `.venv` and run:
 
 ```sh
 curl -fsS http://127.0.0.1:8000/health
 python -m ml.demo_client --limit 4
 ```
 
-Check for `model_ready: true`. The client sends four dataset records and verifies that the API rejects an invalid request. Open [interactive API documentation](http://127.0.0.1:8000/docs) while the server is running. See the [ML guide](ml/README.md) for tests, notebook execution and artifact handling.
+Health must report `model_ready: true`. The independent client sends actual dataset records and checks invalid-input handling. With the API running, open [interactive API docs](http://127.0.0.1:8000/docs).
 
-## Architecture and ownership
+**4. Integrated demo** — configure and start the services exactly as described in the [presentation runbook](docs/demo-runbook.md). Once the broker, imported flow, dashboard and API are ready, publish the curated sequence from Terminal B:
 
-| Workflow | Path | Owner |
+```sh
+python -m iot.demo_replay --case sequence --include-invalid --delay 4 --idle-seconds 20 --publish
+```
+
+The local dashboard shows risk/warnings, and the replay pauses 20 seconds to exercise freshness. For presenter-controlled single cases, recovery or shutdown, use the runbook.
+
+## Explore the repository
+
+| Area | Location | What you will find |
 | --- | --- | --- |
-| Independent ML demo | AI4I 2020 CSV → HTTP demo client → FastAPI → model score and failure flag | Haocheng |
-| Integrated local demo | CSV replay → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca (IoT), Haocheng (API) |
-| Project delivery | Integration testing, documentation and presentation | Both |
+| Data science | [`ml/notebooks`](ml/notebooks) | Executed EDA, preprocessing and training notebooks |
+| Model & API | [`ml/README.md`](ml/README.md) | Reproduction, saved pipeline and prediction service |
+| IoT | [`iot/README.md`](iot/README.md) | MQTT replay, pinned Docker services, Node-RED and ThingsBoard |
+| Tests | [`tests`](tests) | Dataset, simulator, model, contract and API checks |
+| Documentation | [`docs`](docs) | Architecture, requirements, verification and presentation guides |
+| Data provenance | [`docs/data-provenance.md`](docs/data-provenance.md) | Dataset source, SHA-256 and original license |
 
-The [v1 JSON contract](docs/data-contract.md) is the interface between the two parts. The [API integration guide](docs/api-integration.md) covers the request and response, units, readiness, errors and Node-RED addressing.
+## Team & responsibilities
 
-| Path | Contents |
+| Owner | Primary contribution |
 | --- | --- |
-| [`ml/`](ml/README.md) | EDA, preprocessing and training notebooks, model export, FastAPI and demo client |
-| [`iot/`](iot/README.md) | Docker setup, MQTT replay, Node-RED flow and ThingsBoard dashboard |
-| [`tests/`](tests/) | Dataset, model, simulator, contract and API tests |
-| [`data/`](data/README.md) | Data placement and provenance |
-| [`docs/`](docs/) | [Project plan](docs/project-plan.md), [requirements](docs/requirements.md), and [Luca handoff](docs/luca-handoff.md) |
+| Haocheng Feng | EDA, preprocessing, feature engineering, machine learning and FastAPI |
+| Luca Siewecke | Sensor replay, MQTT, Node-RED and ThingsBoard dashboard |
+| Both | Integration, testing, documentation and presentation |
 
-Develop ML changes on `feature/ml` and review shared contract changes together. Keep raw data, credentials, local environments and trained models out of Git.
+Development branches: [`feature/ml`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/feature/ml) · [`feature/iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/feature/iot) · [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot). Shared contract changes are reviewed together.
+
+## Verification & scope
+
+**9 December 2026 — verified on a local Apple Silicon Mac.** Full live MQTT/API/ThingsBoard tests also covered malformed JSON, duplicates, API outage, an approximately five-second request timeout, broker disconnect and recovery. A clean setup with new Docker volumes, a new device and a new locked Python environment passed.
+
+| Check | Result |
+| --- | --- |
+| Python test suite (real artifact) | **51 passed** |
+| Node-RED flow suite | **20/20 passed** |
+| GitHub Actions (validated run) | **50 passed**, 1 intentionally skipped (local artifacts not present); flow checks passed |
+
+[Final acceptance evidence](docs/integration-validation.md) · [Validated CI run](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/actions/runs/48184575057) · [Acceptance checklist](docs/requirements.md) · [AI assistance record](docs/ai-assistance.md)
+
+> [!NOTE]
+> **Scope.** This is a local, single-device student prototype using independent synthetic records; it is not a real machine time series, production alarm system, remaining-useful-life estimate or calibrated probability. The freshness watchdog requires working Node-RED and ThingsBoard. Actual presentation-machine rehearsal and formal course deliverables still need confirmation. Raw data, local model files, credentials and environments stay out of Git. OPC UA is discussion context, not implemented.
+
+---
+
+<p align="center"><sub>Built for Smart Services und -Devices · Hochschule Bielefeld</sub></p>

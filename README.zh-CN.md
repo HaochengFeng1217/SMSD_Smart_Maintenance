@@ -1,75 +1,155 @@
-# Smart Maintenance
-
-<p>
-<a href="README.md"><kbd>English</kbd></a>
-<a href="README.de.md"><kbd>Deutsch</kbd></a>
-<a href="README.zh-CN.md"><kbd><strong>中文</strong></kbd></a>
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" alt="Smart Maintenance | AI4I 2020 · Machine Learning · IoT" width="960" />
 </p>
 
-这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。演示回放 AI4I 2020 的传感器记录，并在 ThingsBoard 展示模型结果。
+<p align="center">
+  <a href="README.md"><kbd>English</kbd></a> &nbsp; <a href="README.de.md"><kbd>Deutsch</kbd></a> &nbsp; <a href="README.zh-CN.md"><kbd><strong>中文</strong></kbd></a>
+</p>
 
-**联调状态（2026 年 12 月 9 日）。** 本机联调（包括全新 Docker 数据卷的验证）已确认低风险和高风险预测，以及无效输入或 API 故障时的不可用状态与恢复。连续 15 秒未收到新遥测数据后，Node-RED 会在本次中断期间发送一次 `stale` 状态。仪表盘图表展示最近五分钟内的独立回放数据点，提示卡显示模型或服务警告。见[联调验证记录](docs/integration-validation.md)。
+<p align="center">
+  <strong>将机器故障分类与互联的智能维护仪表盘结合。</strong><br />
+  Haocheng Feng &amp; Luca Siewecke · Hochschule Bielefeld · Smart Services und -Devices
+</p>
 
-## 运行完整联调演示
+<p align="center">
+  <a href="docs/demo-runbook.md"><strong>▶ 现场演示手册</strong></a> &nbsp;·&nbsp; <a href="docs/integration-validation.md">验收测试</a> &nbsp;·&nbsp; <a href="docs/ml-phase2-results.md">模型报告</a> &nbsp;·&nbsp; <a href="https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/actions/workflows/ml-checks.yml?query=branch%3Aintegration%2Fml-iot">GitHub Actions</a>
+</p>
 
-参照[现场演示手册](docs/demo-runbook.md)完成环境准备、导入流程与仪表盘、回放低／高风险样本、无效输入演示、数据过期与恢复。[IoT 启动指南](iot/README.md)记录了使用固定摘要的容器镜像。也可以单独[运行 ML 演示](#运行-ml-演示)。
+<p align="center">
+  <kbd>Python 3.11.11</kbd> &nbsp; <kbd>scikit-learn</kbd> &nbsp; <kbd>FastAPI</kbd> &nbsp; <kbd>MQTT</kbd> &nbsp; <kbd>Node-RED</kbd> &nbsp; <kbd>ThingsBoard</kbd>
+</p>
 
-## 模型结果
+> [!IMPORTANT]
+> **展示原型 · 2026 年 12 月 9 日。** 全链路、本地全新 Docker 数据卷测试均已通过。正式展示电脑上的彩排仍待确认。
 
-最终选用的随机森林使用六项基础输入，并加入温差和机械功率。模型与决策阈值在验证集上选定。以 **0.23906** 为阈值，模型在 2,000 条测试记录上得到以下结果。
+## 项目概览
 
-| 精确率 | 召回率 | F1 | 平均精确率（AP） | 检出的故障 | 漏报 | 误报 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 83.58% | 82.35% | 82.96% | 0.8821 | 56 / 68 | 12 | 11 |
+Smart Maintenance 是两人合作的课程项目。系统回放 AI4I 2020 的合成机器记录，通过训练完成的分类器识别当前记录中的故障，并将预测状态与传感器数据传输至 IoT 仪表盘。
 
-AI4I 2020 是合成数据，标签表示当前记录是否发生故障，模型分数未经校准。数据划分、模型比较和适用范围见[实验报告](docs/ml-phase2-results.md)。
+- **机器学习：** 已执行的 EDA、防止数据泄漏的预处理、特征工程、随机森林与 Logistic Regression 对比、模型管线保存与 FastAPI 推理。
+- **物联网：** Python CSV 回放、Mosquitto MQTT、Node-RED 流程与 ThingsBoard 传感器/风险仪表盘。
+- **异常处理：** 明确处理无效输入、服务故障、重复消息及过期数据；不会将预测失败误报为低风险。
 
-## 运行 ML 演示
+## 系统架构
 
-演示使用 Python 3.11.11 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。首次克隆时执行以下命令。
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="AI4I CSV replay → Mosquitto MQTT → Node-RED → FastAPI model → Node-RED → ThingsBoard" width="960" />
+</p>
+
+双方通过 v1 JSON 契约对接，包含六项模型输入以及设备和发送时间元数据；传感器单位为 Kelvin、rpm、Nm 和 min。Node-RED 将请求发送给 FastAPI，再把响应映射到 ThingsBoard 遥测数据。独立 ML 演示无需 MQTT 环境。
+
+[传感器契约](docs/data-contract.md) · [API 集成指南](docs/api-integration.md) · [IoT 启动指南](iot/README.md)
+
+## 模型表现
+
+**10,000 条记录 · 339 条故障（3.39%）· 60/20/20 分层划分（随机种子 42）。** 最终选用的未加权随机森林使用六项基础输入，并派生温差与机械功率。决策阈值 **0.23906** 仅通过验证集选定，未使用独立测试集优化。
+
+<p align="center">
+  <img src="docs/assets/model-evaluation.svg" alt="Held-out 2000 records: F1 82.96%, precision 83.58%, recall 82.35%, average precision 0.8821; confusion matrix TN 1921, FP 11, FN 12, TP 56." width="960" />
+</p>
+
+**独立测试集（n = 2,000）：** 精确率 **83.58%** · 召回率 **82.35%** · F1 **82.96%** · 平均精确率（AP） **0.8821**。实际 68 条故障中检出 56 条、漏报 12 条，另有 11 条误报。
+
+**[查看完整实验、混淆矩阵及适用范围 →](docs/ml-phase2-results.md)**
+
+**Notebook：** [EDA 数据探索](ml/notebooks/EDA.ipynb) · [数据预处理](ml/notebooks/02_preprocessing.ipynb) · [模型训练](ml/notebooks/03_model_training.ipynb)
+
+## 现场演示场景
+
+以下场景均在本地最终验收中观察到。示例模型分数是未经校准的分类器输出，不是真实工业场景的故障概率。
+
+| 场景 | 预测状态 / 风险等级 | 实际表现 |
+| --- | --- | --- |
+| CSV 位置 0 | `ok` / `low` | 分数 0；传感器数据更新 |
+| CSV 位置 50 | `ok` / `high` | 分数 0.95736；显示模型警告 |
+| 负扭矩（故意无效） | `unavailable` / `unavailable` | HTTP 422；无效测量值未存储 |
+| ≥15 秒未接收新样本 | `stale` / `stale` | 仅更新状态；原测量时间戳不变 |
+| 恢复后发送新记录 | `ok` / `high` | 恢复当前模型预测 |
+
+## 本地运行
+
+克隆已经验证的联调分支（而非初始框架）：
 
 ```sh
 git clone --branch integration/ml-iot https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance.git
 cd SMSD_Smart_Maintenance
+```
+
+现场演示手册包含 Docker 配置、ThingsBoard 设备绑定、Node-RED 流程及仪表盘导入步骤。独立 ML 演示也可不使用 Docker 运行。
+
+**[现场演示手册 →](docs/demo-runbook.md)**
+
+**1. 准备 Python 环境** — Python 3.11.11 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。
+
+```sh
 uv python install 3.11.11
 uv venv --python 3.11.11 .venv
 source .venv/bin/activate
 uv pip sync ml/requirements.lock.txt
-uv pip install -r ml/requirements-api.lock.txt
+uv pip install -r ml/requirements-api.lock.txt -r iot/requirements.txt
+uv pip check
 ```
 
-[下载 CSV](ml/README.md#2-get-the-dataset)并保存为 `data/raw/ai4i2020.csv`，再生成本地模型并启动 API。
+**2. 准备数据与模型** — [下载原始 CSV](ml/README.md#2-get-the-dataset)并保存为 `data/raw/ai4i2020.csv`。已存在经过验证的模型与配套元数据时可复用，否则使用原始 CSV 训练。在终端 A 启动 FastAPI。
 
 ```sh
 python -m ml.src.train
 python -m uvicorn ml.api:app --host 127.0.0.1 --port 8000
 ```
 
-另开一个终端，进入仓库根目录并激活同一个环境，然后执行以下命令。
+**3. 验证推理** — 在终端 B 进入项目根目录、激活 `.venv` 后执行：
 
 ```sh
 curl -fsS http://127.0.0.1:8000/health
 python -m ml.demo_client --limit 4
 ```
 
-确认健康检查返回 `model_ready: true`。客户端会发送四条数据集记录，并验证 API 拒绝无效请求。服务器运行时可打开[交互式 API 文档](http://127.0.0.1:8000/docs)。测试、Notebook 执行与模型产物说明见 [ML 指南](ml/README.md)。
+健康检查应返回 `model_ready: true`。独立客户端发送实际数据集记录并验证无效输入处理。API 运行时可以打开[交互式 API 文档](http://127.0.0.1:8000/docs)。
 
-## 架构与分工
+**4. 完整联调** — 按照[现场演示手册](docs/demo-runbook.md)配置和启动服务。确认 MQTT broker、已导入的流程、仪表盘及 API 就绪后，在终端 B 发布精选序列：
 
-| 流程 | 数据路径 | 负责人 |
+```sh
+python -m iot.demo_replay --case sequence --include-invalid --delay 4 --idle-seconds 20 --publish
+```
+
+本地仪表盘会显示风险及警告，并停发 20 秒检验新鲜度。需要手动控制单个演示场景、恢复或关闭服务时，请使用演示手册。
+
+## 仓库导航
+
+| 模块 | 路径 | 内容 |
 | --- | --- | --- |
-| 独立 ML 演示 | AI4I 2020 CSV → HTTP 演示客户端 → FastAPI → 模型分数与故障标记 | Haocheng |
-| 本机联调演示 | CSV 回放 → Mosquitto MQTT → Node-RED → FastAPI → Node-RED → ThingsBoard | Luca（IoT）、Haocheng（API） |
-| 项目交付 | 集成测试、文档和演示 | 双方 |
+| 数据科学 | [`ml/notebooks`](ml/notebooks) | 已执行的 EDA、预处理、训练 Notebook |
+| 模型与 API | [`ml/README.md`](ml/README.md) | 实验复现、模型管线及预测服务 |
+| IoT | [`iot/README.md`](iot/README.md) | MQTT 回放、固定 Docker 镜像、Node-RED 与 ThingsBoard |
+| 测试 | [`tests`](tests) | 数据集、模拟器、模型、契约及 API 检查 |
+| 文档 | [`docs`](docs) | 架构、验收、需求与展示指南 |
+| 数据溯源 | [`docs/data-provenance.md`](docs/data-provenance.md) | 数据来源、SHA-256 和原始许可 |
 
-两个部分通过 [v1 JSON 契约](docs/data-contract.md)对接。[API 集成指南](docs/api-integration.md)说明请求与响应、单位、就绪状态、错误和 Node-RED 地址配置。
+## 团队与分工
 
-| 目录 | 内容 |
+| 负责人 | 主要贡献 |
 | --- | --- |
-| [`ml/`](ml/README.md) | 数据分析、预处理和训练 Notebook、模型导出、FastAPI 与演示客户端 |
-| [`iot/`](iot/README.md) | Docker 配置、MQTT 回放、Node-RED 流程和 ThingsBoard 仪表盘 |
-| [`tests/`](tests/) | 数据集、模型、模拟器、契约和 API 测试 |
-| [`data/`](data/README.md) | 数据存放路径与来源说明 |
-| [`docs/`](docs/) | [项目计划](docs/project-plan.md)、[需求清单](docs/requirements.md)和 [Luca 交接文档](docs/luca-handoff.md) |
+| Haocheng Feng | EDA、预处理、特征工程、机器学习与 FastAPI |
+| Luca Siewecke | 传感器回放、MQTT、Node-RED 和 ThingsBoard 仪表盘 |
+| 双方 | 联调、测试、文档与现场展示 |
 
-ML 改动在 `feature/ml` 开发，接口契约改动由双方评审。原始数据、凭据、本地环境和训练模型保留在 Git 之外。
+开发分支：[`feature/ml`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/feature/ml) · [`feature/iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/feature/iot) · [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot)。接口契约的变动由双方共同审查。
+
+## 验证结果与边界
+
+**2026 年 12 月 9 日 — 本地 Apple Silicon Mac 实测。** 全链路还验证了不合法 JSON、重复消息、API 停止与约 5 秒请求超时、MQTT 断线和恢复；使用全新 Docker 数据卷、新设备及新建锁定版本 Python 环境也成功跑通。
+
+| 检查项 | 结果 |
+| --- | --- |
+| Python 测试（含真实模型） | **51 项通过** |
+| Node-RED 流程测试 | **20/20 项通过** |
+| GitHub Actions（已验证运行） | **50 项通过**，1 项因无本地模型而按预期跳过；流程检查通过 |
+
+[最终验收记录](docs/integration-validation.md) · [已验证的 CI 运行](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/actions/runs/48184575057) · [验收清单](docs/requirements.md) · [AI 使用说明](docs/ai-assistance.md)
+
+> [!NOTE]
+> **适用范围：** 本项目为单设备本地课程原型，使用互相独立的合成数据记录，并非真实机器的连续时间序列、生产级报警系统、剩余寿命预测或校准故障概率。数据过期检测依赖正常运行的 Node-RED 与 ThingsBoard。正式展示电脑上的彩排及课程提交要求仍需确认。原始数据、模型产物、凭据及本地环境不提交 Git。OPC UA 仅为报告讨论主题，未实现。
+
+---
+
+<p align="center"><sub>课程项目 · Smart Services und -Devices · Hochschule Bielefeld</sub></p>
