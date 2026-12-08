@@ -8,7 +8,7 @@
 
 A student project by **Haocheng Feng** and **Luca Siewecke** for *Smart Services und -Devices* at Hochschule Bielefeld. The demo replays AI4I 2020 sensor records and displays model results in ThingsBoard.
 
-**Integration status.** Local integration tests confirmed low and high risk predictions, unavailable status for invalid input or API errors, and successful recovery. After 15 seconds without new telemetry, the Node-RED watchdog publishes a stale status once per idle period. Sensor charts show independent replay points from the last five minutes. The dashboard warning card displays the model or service warning. See the [integration test record](docs/integration-validation.md).
+**Integration status (9 December 2026).** Local tests, including a fresh-volume rehearsal, confirmed low and high risk predictions, unavailable status for invalid input or API errors, and successful recovery. After 15 seconds without new telemetry, the Node-RED watchdog publishes a stale status once per idle period. Sensor charts show independent replay points from the last five minutes. The dashboard warning card displays the model or service warning. See the [integration test record](docs/integration-validation.md).
 
 ## Run the integrated demo
 

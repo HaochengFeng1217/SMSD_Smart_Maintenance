@@ -8,7 +8,7 @@
 
 Ein Hochschulprojekt von **Haocheng Feng** und **Luca Siewecke** im Modul *Smart Services und -Devices* an der Hochschule Bielefeld. Die Demo spielt Sensordaten aus AI4I 2020 ab und zeigt die Modellergebnisse in ThingsBoard.
 
-**Stand der Integration.** Lokale Integrationstests bestätigten Vorhersagen für niedriges und hohes Risiko, den Status `unavailable` bei ungültigen Eingaben oder API-Fehlern und die Wiederherstellung. Bleiben 15 Sekunden lang neue Sensordaten aus, meldet Node-RED einmal pro Unterbrechung den Status `stale`. Die Sensordiagramme zeigen einzelne Replay-Datenpunkte der letzten fünf Minuten. Die Hinweiskarte im Dashboard zeigt Modell- oder Dienstmeldungen an. Siehe [Integrationsnachweis](docs/integration-validation.md).
+**Stand der Integration (9. Dezember 2026).** Lokale Tests einschließlich eines Starts mit neuen Docker-Volumes bestätigten Vorhersagen für niedriges und hohes Risiko, den Status `unavailable` bei ungültigen Eingaben oder API-Fehlern und die Wiederherstellung. Bleiben 15 Sekunden lang neue Sensordaten aus, meldet Node-RED einmal pro Unterbrechung den Status `stale`. Die Sensordiagramme zeigen einzelne Replay-Datenpunkte der letzten fünf Minuten. Die Hinweiskarte im Dashboard zeigt Modell- oder Dienstmeldungen an. Siehe [Integrationsnachweis](docs/integration-validation.md).
 
 ## Integrierte Demo starten
 

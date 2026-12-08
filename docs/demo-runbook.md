@@ -248,8 +248,10 @@ pause. The updated flow was verified to send a stale status once without
 refreshing sensor or model timestamps. The expectations in this runbook guide
 the live demonstration and do not count as additional test results.
 
-Record the tested commit, date, environment, observed outcome and any mismatch
-for the final rehearsal in the integration evidence. Distinguish current-record
+A clean-volume rehearsal on the same Mac also passed with a freshly created
+Python environment, device, flow and alias binding. See the final acceptance
+record for the measured outcomes. Record any changes or mismatches during the
+rehearsal on the actual presentation computer. Distinguish current-record
 model predictions from the [held-out ML metrics](ml-phase2-results.md). Stop
 publishing after the demo, stop FastAPI with Ctrl+C, and stop the Compose
 services when no longer needed.

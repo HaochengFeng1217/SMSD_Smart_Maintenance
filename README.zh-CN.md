@@ -8,7 +8,7 @@
 
 这是 **Haocheng Feng** 和 **Luca Siewecke** 在 Hochschule Bielefeld 的 *Smart Services und -Devices* 课程项目。演示回放 AI4I 2020 的传感器记录，并在 ThingsBoard 展示模型结果。
 
-**联调状态。** 本机联调已确认低风险和高风险预测，以及无效输入或 API 故障时的不可用状态与恢复。连续 15 秒未收到新遥测数据后，Node-RED 会在本次中断期间发送一次 `stale` 状态。仪表盘图表展示最近五分钟内的独立回放数据点，提示卡显示模型或服务警告。见[联调验证记录](docs/integration-validation.md)。
+**联调状态（2026 年 12 月 9 日）。** 本机联调（包括全新 Docker 数据卷的验证）已确认低风险和高风险预测，以及无效输入或 API 故障时的不可用状态与恢复。连续 15 秒未收到新遥测数据后，Node-RED 会在本次中断期间发送一次 `stale` 状态。仪表盘图表展示最近五分钟内的独立回放数据点，提示卡显示模型或服务警告。见[联调验证记录](docs/integration-validation.md)。
 
 ## 运行完整联调演示
 
