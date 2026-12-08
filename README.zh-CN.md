@@ -8,13 +8,14 @@
 
 Smart Maintenance 是由 **Haocheng Feng** 和 **Luca Siewecke** 共同完成的两人学生项目。项目目标是根据 AI4I 2020 数据记录识别机器故障风险，并通过物联网服务展示结果。
 
-**项目进展（2026 年 12 月 2 日）。** 可运行原型位于 [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot)。已在本地 Mac 上验证 AI4I 2020 样本经过 Mosquitto、Node-RED 和 FastAPI，最终显示在 ThingsBoard。停止 API 后，下一条数据被标记为不可用。重启 API 后，新数据恢复预测。
+**项目进展（2026 年 12 月 9 日）。** 展示原型位于 [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot)。AI4I 2020 → MQTT → Node-RED → FastAPI → ThingsBoard 全链路在本地通过验证，包括全新 Docker 数据卷的安装验证。无效输入、API 超时、MQTT 中断和恢复均已实测。15 秒未接收新数据时，仪表盘显示 `stale`，不会把旧预测当成当前结果。
 
-- [运行完整联调演示](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/iot/README.md)
-- [查看联调与故障恢复记录](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md)
-- [查看模型评估及适用范围](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md)
+- **[现场演示手册](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/demo-runbook.md)** — 环境准备与展示步骤
+- [最终验收与测试结果](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md) — 51 项 Python 测试、20 项 Node-RED 测试及真实全链路验证
+- [模型评估及适用范围](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md) — 独立测试集 F1 82.96%、召回率 82.35%、精确率 83.58%
+- [验收清单](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/requirements.md)
 
-停发数据后，仪表盘仍会显示上一次风险值和更新时间。明确的数据过期提示及演示电脑上的复跑仍待完成。
+12 月 14 日展示请使用联调分支；`main` 保留原始项目框架。仍需双方确认正式演示电脑上的彩排与课程提交要求。
 
 ## 系统架构
 

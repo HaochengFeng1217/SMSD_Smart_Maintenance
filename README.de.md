@@ -8,13 +8,14 @@
 
 Smart Maintenance ist ein studentisches Zweierprojekt von **Haocheng Feng** und **Luca Siewecke**. Ziel ist es, anhand von AI4I-2020-Datensätzen das Risiko eines Maschinenausfalls zu erkennen und über einen IoT-Service darzustellen.
 
-**Projektstand (2. Dezember 2026).** Der lauffähige Prototyp liegt auf [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot). Auf einem Mac wurde die Wiedergabe von AI4I-2020-Datensätzen über Mosquitto und Node-RED bis zu FastAPI und ThingsBoard geprüft. Bei gestoppter API wurde der nächste Messwert als nicht verfügbar markiert. Nach dem Neustart lieferte die API wieder Vorhersagen für neue Messwerte.
+**Projektstand (9. Dezember 2026).** Der Präsentationsprototyp liegt auf [`integration/ml-iot`](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/tree/integration/ml-iot). Die gesamte Kette AI4I 2020 → MQTT → Node-RED → FastAPI → ThingsBoard wurde lokal getestet, auch mit neuen Docker-Volumes. Ungültige Eingaben, API-Zeitüberschreitung, Broker-Unterbrechung und Wiederherstellung wurden geprüft. Nach 15 Sekunden ohne neue Telemetrie zeigt das Dashboard `stale` an, statt die letzte Vorhersage als aktuell zu behandeln.
 
-- [Integrierte Demo starten](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/iot/README.md)
-- [Integrations- und Wiederanlauftest](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md)
-- [Modellbewertung und Grenzen](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md)
+- **[Demo-Anleitung](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/demo-runbook.md)** — Vorbereitung und Live-Demo
+- [Abnahmetests und Ergebnisse](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/integration-validation.md) — 51 Python-Tests, 20 Node-RED-Tests und echte Ende-zu-Ende-Prüfungen
+- [Modellbewertung und Grenzen](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/ml-phase2-results.md) — F1 82,96 %, Recall 82,35 %, Precision 83,58 % auf dem Testsatz
+- [Abnahmecheckliste](https://github.com/HaochengFeng1217/SMSD_Smart_Maintenance/blob/integration/ml-iot/docs/requirements.md)
 
-Wenn keine Telemetrie mehr eingeht, zeigt das Dashboard weiterhin den letzten Risikowert mit seiner Aktualisierungszeit. Eine ausdrückliche Kennzeichnung veralteter Daten und ein erneuter Test auf dem Präsentationsrechner stehen noch aus.
+Für die Präsentation am 14. Dezember den Integrationsbranch verwenden. `main` enthält weiterhin das ursprüngliche Grundgerüst. Die Probe auf dem tatsächlichen Präsentationsrechner und die formalen Kursabgaben müssen im Team noch bestätigt werden.
 
 ## Architektur
 
