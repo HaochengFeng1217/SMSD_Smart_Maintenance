@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title description">
+  <title id="title">Smart Maintenance</title>
+  <desc id="description">AI4I 2020, machine learning and IoT. An abstract industrial sensor and signal schematic.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1624"/>
+      <stop offset="1" stop-color="#172e40"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#278281"/>
+      <stop offset="1" stop-color="#70dfca"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#9cc2d1" stroke-opacity=".09"/>
+    </pattern>
+    <radialGradient id="machine-glow">
+      <stop offset="0" stop-color="#3da9a0" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#3da9a0" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="rounded">
+      <rect x="0" y="0" width="1200" height="340" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#rounded)">
+    <rect width="1200" height="340" fill="url(#background)"/>
+    <rect x="770" width="430" height="340" fill="url(#grid)"/>
+    <ellipse cx="961" cy="171" rx="245" ry="222" fill="url(#machine-glow)"/>
+    <path d="M738 32V308" stroke="#acccd9" stroke-opacity=".18"/>
+    <path d="M60 43V297" stroke="#60d5c1" stroke-width="3" stroke-linecap="round"/>
+
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="90" y="132" fill="#f3f7f9" font-size="72" font-weight="700" letter-spacing="-2.1">Smart</text>
+      <text x="90" y="208" fill="#f3f7f9" font-size="72" font-weight="700" letter-spacing="-2.1">Maintenance</text>
+      <text x="93" y="265" fill="#80dfce" font-size="25" font-weight="500" letter-spacing=".15">AI4I 2020 · Machine Learning · IoT</text>
+    </g>
+
+    <!-- Abstract motor assembly and sensor; the signal is illustrative. -->
+    <g transform="translate(785 40)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 163H366M186 8V252" stroke="#94b1c1" stroke-opacity=".2" stroke-dasharray="3 7"/>
+      <circle cx="186" cy="117" r="92" stroke="#a3bccc" stroke-opacity=".22" stroke-width="1.5"/>
+      <circle cx="186" cy="117" r="78" stroke="#a3bccc" stroke-opacity=".42" stroke-width="1.8"/>
+      <g stroke="#638b9c" stroke-width="2">
+        <path d="M144 49l12 15M228 49l-12 15M144 185l12-15M228 185l-12-15"/>
+        <path d="M118 75l16 13M254 75l-16 13M118 159l16-13M254 159l-16-13"/>
+      </g>
+      <path d="M144 83h84a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14h-84a14 14 0 0 1-14-14V97a14 14 0 0 1 14-14Z" fill="#112738" stroke="#b2c9d5" stroke-width="2"/>
+      <path d="M154 83V69h64v14M154 151v14h64v-14" stroke="#b2c9d5" stroke-width="2"/>
+      <path d="M130 104H106V130h24M242 104h34v26h-34" fill="#203b4d" stroke="#b2c9d5" stroke-width="2"/>
+      <circle cx="186" cy="117" r="25" fill="#193547" stroke="#72dbcb" stroke-width="2.5"/>
+      <path d="M173 117h26M186 104v26" stroke="#72dbcb" stroke-opacity=".7" stroke-width="2"/>
+      <circle cx="186" cy="117" r="6" fill="#72dbcb" stroke="#72dbcb"/>
+
+      <path d="M244 67l35-30h44v50" stroke="#72dbcb" stroke-width="2"/>
+      <circle cx="244" cy="67" r="4" fill="#72dbcb" stroke="#72dbcb"/>
+      <rect x="308" y="87" width="30" height="42" rx="6" fill="#173b42" stroke="#72dbcb" stroke-width="2"/>
+      <path d="M315 100h16M315 109h12" stroke="#72dbcb" stroke-width="2.4"/>
+      <path d="M323 129v70h-29" stroke="#72dbcb" stroke-opacity=".66" stroke-width="2" stroke-dasharray="4 6"/>
+
+      <rect x="16" y="199" width="350" height="77" rx="10" fill="#0a1b28" stroke="#376477" stroke-width="1.5"/>
+      <path d="M28 236H354M28 219H354M28 253H354" stroke="#8db2bd" stroke-opacity=".13" stroke-width="1"/>
+      <path d="M30 237H76l10-10 10 10h36l10-19 16 37 15-58 15 40h35l12 13 13-28 14 15h58" stroke="url(#line)" stroke-width="2.8"/>
+      <circle cx="320" cy="237" r="4" fill="#70dfca" stroke="#70dfca"/>
+    </g>
+  </g>
+  <rect x=".6" y=".6" width="1198.8" height="338.8" rx="19.4" fill="none" stroke="#466374" stroke-opacity=".8" stroke-width="1.2"/>
+</svg>
