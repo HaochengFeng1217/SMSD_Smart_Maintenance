@@ -56,6 +56,11 @@ Smart Maintenance 是两人合作的课程项目。系统回放 AI4I 2020 的合
 
 ## 现场演示场景
 
+<p align="center">
+  <img src="docs/assets/dashboard-preview.png" alt="真实 ThingsBoard 仪表盘截图：预测状态 ok、高风险、模型警告及扭矩、工具磨损和温度回放图表" width="960" /><br />
+  <sub>2026 年 12 月 9 日真实运行的本地 ThingsBoard 仪表盘 · 高风险 CSV 回放（位置 50） · 合成独立记录的演示截图节选。</sub>
+</p>
+
 以下场景均在本地最终验收中观察到。示例模型分数是未经校准的分类器输出，不是真实工业场景的故障概率。
 
 | 场景 | 预测状态 / 风险等级 | 实际表现 |
