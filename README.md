@@ -56,6 +56,11 @@ The shared v1 JSON contract defines six predictors plus device and emission-time
 
 ## Live demo scenarios
 
+<p align="center">
+  <img src="docs/assets/dashboard-preview.png" alt="Actual ThingsBoard screenshot: ok prediction, high risk, model warning and replay charts for torque, tool wear and temperature" width="960" /><br />
+  <sub>Actual local ThingsBoard dashboard, 9 December 2026 · high-risk CSV replay (position 50) · cropped preview using independent synthetic records.</sub>
+</p>
+
 The following cases were observed in the local final acceptance test. Example model scores are uncalibrated classifier outputs, not operational failure probabilities.
 
 | Scenario | Prediction status / risk | Observed behavior |

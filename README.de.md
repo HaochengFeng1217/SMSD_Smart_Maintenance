@@ -56,6 +56,11 @@ Der gemeinsame JSON-Vertrag v1 definiert sechs Modelleingaben sowie Geräte- und
 
 ## Szenarien der Live-Demo
 
+<p align="center">
+  <img src="docs/assets/dashboard-preview.png" alt="Realer ThingsBoard-Screenshot: Prognose ok, hohes Risiko, Modellwarnung und Replay-Diagramme für Drehmoment, Werkzeugverschleiß und Temperatur" width="960" /><br />
+  <sub>Tatsächliches lokales ThingsBoard-Dashboard, 9. Dezember 2026 · CSV-Replay mit hohem Risiko (Position 50) · Ausschnitt aus der Demo mit unabhängigen synthetischen Datensätzen.</sub>
+</p>
+
 Die folgenden Fälle wurden beim lokalen abschließenden Abnahmetest beobachtet. Die beispielhaften Modellscores sind unkalibrierte Klassifikatorwerte, keine betrieblichen Ausfallwahrscheinlichkeiten.
 
 | Szenario | Prognosestatus / Risiko | Beobachtetes Verhalten |
